@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datacrons · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/datacrons.js"></script>
+  <style>
+    .datacron-controls { margin-block: 1.25rem; }
+    .datacron-controls select { display: block; }
+    .datacron-grid {
+      display: grid;
+      align-items: start;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: 1rem;
+    }
+    .datacron-card { margin: 0; border-block-start: .16rem solid var(--line); }
+    .datacron-card[data-focused="true"] { border-block-start-color: var(--accent); }
+    .datacron-card h3 { margin: 0; }
+    .datacron-card small, .datacron-card code { overflow-wrap: anywhere; }
+    .datacron-state { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; }
+    .datacron-state li { border: 1px solid var(--line); border-radius: .2rem; padding: .2rem .5rem; }
+    .datacron-affixes { padding-inline-start: 1.35rem; }
+    .datacron-affixes li { border-top: 1px solid var(--line); padding-block: .65rem; }
+    .datacron-affixes p { margin-block: .3rem; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p><a id="back" href="/">SWGOH Tracker</a></p>
+        <h1><span>Datacrons</span></h1>
+      </div>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Load datacrons</button>
+        </div>
+      </form>
+    </header>
+    <p class="source-note">Browse datacrons reported by the player's Comlink snapshot. Affix counts, stat values, and requirement tiers use the fields Comlink supplies.</p>
+    <p id="status" role="status"></p>
+    <section id="inventory" hidden aria-labelledby="account">
+      <h2 id="account"></h2>
+      <dl class="metrics">
+        <div><dt>Reported datacrons</dt><dd id="datacron-count"></dd></div>
+        <div><dt>Sets represented</dt><dd id="set-count"></dd></div>
+        <div><dt>Reported focused</dt><dd id="focused-count"></dd></div>
+      </dl>
+      <p id="source" class="source-note"></p>
+      <div class="controls datacron-controls">
+        <label>Set <select id="set-filter"><option value="">All sets</option></select></label>
+        <label>Affix type
+          <select id="affix-filter">
+            <option value="">All affixes</option>
+            <option value="ability">Abilities</option>
+            <option value="stat">Stats</option>
+            <option value="unknown">Unavailable type</option>
+          </select>
+        </label>
+        <label>State
+          <select id="state-filter">
+            <option value="">All states</option>
+            <option value="locked">Locked</option>
+            <option value="unlocked">Unlocked</option>
+            <option value="focused">Focused</option>
+            <option value="standard">Standard</option>
+            <option value="unknown">Unavailable state</option>
+          </select>
+        </label>
+        <label for="search">Search <input id="search" type="search" placeholder="Target tag, ability ID, or stat ID"></label>
+      </div>
+      <p id="matches" role="status"></p>
+      <div id="cards" class="datacron-grid"></div>
+    </section>
+  </main>
+</body>
+</html>

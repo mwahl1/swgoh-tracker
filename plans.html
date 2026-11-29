@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved remod plans · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/plans.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Saved <span>plans</span></h1>
+      <nav class="tool-navigation" aria-label="Remod tools">
+        <a id="back" href="/">Player dashboard</a>
+        <a id="remod" href="/remod">Roster remod</a>
+      </nav>
+    </header>
+    <p class="source-note">Keep exported roster remod plans on this device. Each plan retains its game-data version, account, and original inventory snapshot.</p>
+    <form id="import-plan" class="build-profile">
+      <h2>Save a proposal</h2>
+      <div class="controls">
+        <label>Proposal JSON <input id="file" type="file" accept=".json,application/json" required></label>
+        <label>Plan name <input id="name" type="text" maxlength="80" placeholder="Use proposal name"></label>
+        <button>Import plan</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <section aria-labelledby="library-title">
+      <div class="roster-header">
+        <h2 id="library-title">Plan library</h2>
+        <label>Ally code <select id="account"><option value="">All accounts</option></select></label>
+      </div>
+      <p id="count" role="status"></p>
+      <div id="table-region" class="table-scroll" tabindex="0" role="region" aria-label="Saved remod plans" hidden>
+        <table>
+          <thead><tr><th scope="col">Plan and account</th><th scope="col">Coverage</th><th scope="col">Source and dates</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="library-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

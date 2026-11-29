@@ -16,6 +16,9 @@
     .planner-panel textarea { resize: vertical; }
     .planner-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
     .planner-fields input { width: 100%; }
+    .ability-gate-list { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
+    .ability-gate-list li { margin-block: .65rem; }
+    .ability-gate-list button { display: block; }
     .team-card { border-top: 1px solid var(--line); padding-top: .75rem; margin-top: 1rem; }
     .team-card h3 { margin: 0; }
     .team-card li { overflow-wrap: anywhere; margin-bottom: .3rem; }
@@ -37,6 +40,7 @@
       </form>
     </header>
     <p id="team-status" role="status"></p>
+    <p><a id="dedicated-raid-tool" href="/raids">Compare raid lineups and score ceilings</a></p>
     <div class="planner-grid">
       <section class="planner-panel" aria-labelledby="template-title">
         <h2 id="template-title">Add a squad template</h2>
@@ -74,8 +78,19 @@
             <label>Min. gear <input id="team-gear" type="number" min="1" max="13" value="1" required></label>
             <label>Min. relic <input id="team-relic" type="number" min="0" max="10" value="0" required></label>
           </div>
+          <details id="ability-gates">
+            <summary>Optional ability requirements</summary>
+            <p class="source-note">A requirement applies when the chosen character fills a slot.</p>
+            <label>Character <select id="gate-unit" disabled></select></label>
+            <label>Ability <select id="gate-ability" disabled></select></label>
+            <label>Minimum ability level <input id="gate-level" type="number" min="1" step="1" disabled></label>
+            <button type="button" id="add-ability-gate" disabled>Add requirement</button>
+            <p id="ability-gate-status" role="status"></p>
+            <ul id="ability-gate-list" class="ability-gate-list" aria-label="Ability requirements"></ul>
+          </details>
           <label id="raid-confirm" hidden><input id="raid-eligible" type="checkbox"> I checked that all listed units have the Droid Destruction raid tag in game. <a href="https://forums.ea.com/blog/swgoh-game-info-hub-en/community-update---droid-destruction/13752337">Eligibility announcement</a></label>
-          <button type="submit">Save template</button>
+          <button type="submit" id="save-template">Save template</button>
+          <button type="button" id="cancel-edit" class="secondary-action" hidden>Cancel edit</button>
           <p id="template-status" role="status"></p>
         </form>
       </section>
@@ -99,9 +114,9 @@
           <p id="team-plan" role="status"></p>
           <p><a id="team-loadouts" href="/loadouts">Plan mod moves in Loadouts</a></p>
           <h3>Farming priorities</h3>
-          <p class="source-note">Ranks single-character investments by how many saved templates they complete. Ability requirements, acquisition costs and battle performance are outside this estimate.</p>
+          <p class="source-note">Ranks projected star, gear, and relic investments by how many saved templates they complete. Saved ability requirements still apply.</p>
           <ol id="farming-priorities"></ol>
-          <p class="source-note">Readiness is the share of slots filled with distinct roster units that meet the selected progression gates. The plan searches for the most ready squads without reusing units, then prefers the assignment with more equipped mods. Ability upgrades, mod quality and battle performance need separate evidence.</p>
+          <p class="source-note">Readiness is the share of slots filled with distinct roster units that meet the selected progression and ability gates. The plan searches for the most ready squads without reusing units, then prefers the assignment with more equipped mods.</p>
         </section>
         <section class="planner-panel" aria-labelledby="results-title">
           <h2 id="results-title">Saved templates</h2>

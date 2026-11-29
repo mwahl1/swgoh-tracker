@@ -23,16 +23,28 @@
       </form>
     </header>
     <nav id="tools" class="tool-navigation" aria-label="Tracker tools">
+      <a href="/raids"><span class="tool-name">Raid teams</span><span class="tool-description">Compare squads and score ceilings</span></a>
       <a href="/remod"><span class="tool-name">Roster remod</span><span class="tool-description">Optimize by character priority</span></a>
-      <a href="/optimizer"><span class="tool-name">Find better mods</span><span class="tool-description">Compare a single loadout</span></a>
       <a href="/inventory"><span class="tool-name">Mod inventory</span><span class="tool-description">Import your unequipped mods</span></a>
-      <a href="/mod-report"><span class="tool-name">Mod report card</span><span class="tool-description">Rank your equipped mods</span></a>
-      <a href="/loadouts"><span class="tool-name">Loadout planner</span><span class="tool-description">Save swaps and restore steps</span></a>
-      <a href="/speed-tuning"><span class="tool-name">Speed tuning</span><span class="tool-description">Plan squad turn order</span></a>
-      <a href="/teams"><span class="tool-name">Teams and raid readiness</span><span class="tool-description">Find squads you can field</span></a>
-      <a href="/builds"><span class="tool-name">Character builds</span><span class="tool-description">Browse in-game guidance</span></a>
-      <a href="/audit"><span class="tool-name">Account audit</span><span class="tool-description">Spot gaps in your loadouts</span></a>
-      <a href="/upgrades"><span class="tool-name">Mod upgrade advisor</span><span class="tool-description">Prioritize leveling candidates</span></a>
+      <a href="/teams"><span class="tool-name">Squad planner</span><span class="tool-description">Find teams you can field</span></a>
+      <a href="/fleet"><span class="tool-name">Fleet planner</span><span class="tool-description">Build from your ships and crew</span></a>
+      <a href="/progression"><span class="tool-name">Account progression</span><span class="tool-description">Compare roster snapshots over time</span></a>
+      <details class="tool-directory">
+        <summary>More tools</summary>
+        <div class="additional-tools">
+          <a href="/optimizer"><span class="tool-name">Find better mods</span><span class="tool-description">Compare a single loadout</span></a>
+          <a href="/mod-report"><span class="tool-name">Mod report card</span><span class="tool-description">Rank your equipped mods</span></a>
+          <a href="/loadouts"><span class="tool-name">Loadout planner</span><span class="tool-description">Save swaps and restore steps</span></a>
+          <a href="/speed-tuning"><span class="tool-name">Speed tuning</span><span class="tool-description">Plan squad turn order</span></a>
+          <a href="/builds"><span class="tool-name">Character builds</span><span class="tool-description">Browse in-game guidance</span></a>
+          <a href="/audit"><span class="tool-name">Account audit</span><span class="tool-description">Spot gaps in your loadouts</span></a>
+          <a href="/upgrades"><span class="tool-name">Mod upgrade advisor</span><span class="tool-description">Prioritize leveling candidates</span></a>
+          <a href="/plans"><span class="tool-name">Saved remods</span><span class="tool-description">Resume or restore a plan</span></a>
+          <a href="/evidence"><span class="tool-name">Evidence library</span><span class="tool-description">Open raid runs or build research</span></a>
+          <a href="/datacrons"><span class="tool-name">Datacrons</span><span class="tool-description">Inspect sets and affixes</span></a>
+          <a href="/grand-arena"><span class="tool-name">Grand Arena</span><span class="tool-description">Review rating and season points</span></a>
+        </div>
+      </details>
     </nav>
     <p id="status" role="status">Enter your ally code to load your roster from Comlink.</p>
     <section id="overview" hidden aria-labelledby="player">
@@ -45,6 +57,7 @@
       </div>
       <dl class="metrics">
         <div><dt>Roster units</dt><dd id="units"></dd></div>
+        <div><dt>Galactic Power</dt><dd id="power"></dd></div>
         <div><dt>Equipped mods</dt><dd id="mods"></dd></div>
         <div><dt>Datacrons</dt><dd id="datacrons"></dd></div>
       </dl>
@@ -63,6 +76,7 @@
         </div>
       </section>
     </section>
+    <footer class="source-note">Portraits from <a href="https://swgoh.gg/">SWGOH.GG</a>. This project is not endorsed by or affiliated with EA or its licensors.</footer>
   </main>
 </body>
 </html>

@@ -345,3 +345,33 @@ summary:hover { color: var(--accent-bright); }
 @media (prefers-reduced-motion: reduce) {
   a, button { transition: none; }
 }
+.unit-label { display: inline-flex; align-items: center; gap: .65rem; font-family: var(--display); font-weight: 700; }
+.unit-portrait {
+  position: relative; display: inline-grid; flex: none; width: 2.5rem; aspect-ratio: 1; place-items: center;
+  overflow: hidden; border: 1px solid #66563d; border-radius: .4rem; background: #25221b; color: var(--accent);
+  font: 700 .7rem / 1 var(--display);
+}
+.unit-portrait::before { content: attr(data-initials); }
+.unit-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.unit-label:is(h2) .unit-portrait { width: 4rem; }
+.mod-slot { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.mod-slot-shape { display: inline-block; width: .82rem; aspect-ratio: 1; background: var(--accent); }
+.mod-slot-2 { border-radius: .08rem; }
+.mod-slot-3 { clip-path: polygon(50% 0, 100% 52%, 71% 52%, 71% 100%, 29% 100%, 29% 52%, 0 52%); }
+.mod-slot-4 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.mod-slot-5 { clip-path: polygon(50% 4%, 100% 94%, 0 94%); }
+.mod-slot-6 { border-radius: 50%; }
+.mod-slot-7 { clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%); }
+.raid-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .85rem; }
+.raid-card { margin: 0; }
+.raid-card h3 { margin-top: 0; }
+.raid-tier { color: var(--accent); font-weight: 700; }
+.raid-lineup { display: grid; gap: .5rem; list-style: none; padding: 0; }
+.raid-lineup li { display: flex; gap: .65rem; align-items: center; }
+.raid-lineup small { display: block; color: var(--muted); }
+.tool-directory { grid-column: 1 / -1; margin: .2rem 0 0; }
+.tool-directory > summary { width: fit-content; padding: .45rem 0; }
+.additional-tools {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.1rem), 1fr));
+  gap: .55rem; margin-top: .5rem;
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move checklist · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/runner.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Move <span>checklist</span></h1>
+      <a id="runner-back" href="/remod">Roster remod</a>
+    </header>
+    <p class="source-note">Carry out each move in game, then confirm it here. For a fresh plan, begin with the original mod layout. Reopen the same plan on this browser to resume its saved progress.</p>
+    <form id="runner-form" class="controls">
+      <div>
+        <label for="runner-file">Roster remod proposal JSON</label>
+        <input id="runner-file" type="file" accept=".json,application/json" required>
+      </div>
+      <button id="runner-open">Open proposal</button>
+    </form>
+    <p id="runner-status" role="status"></p>
+    <section id="runner-workspace" hidden aria-labelledby="runner-player">
+      <h2 id="runner-player"></h2>
+      <p id="runner-plan"></p>
+      <fieldset class="controls">
+        <legend>Direction</legend>
+        <label><input type="radio" name="move-direction" id="runner-apply" checked> Apply plan</label>
+        <label><input type="radio" name="move-direction" id="runner-restore"> Restore confirmed moves</label>
+      </fieldset>
+      <div class="build-profile">
+        <h3 id="runner-progress-label" role="status"></h3>
+        <progress id="runner-progress" aria-label="Applied moves"></progress>
+        <p id="runner-capacity"></p>
+        <p id="runner-next"></p>
+        <p id="runner-stats"></p>
+        <button id="runner-complete" type="button">Confirm move completed in game</button>
+      </div>
+      <details class="build-profile" id="runner-preview">
+        <summary>Upcoming moves</summary>
+        <ol id="runner-upcoming"></ol>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

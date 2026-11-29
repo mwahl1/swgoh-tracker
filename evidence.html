@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Competitive Evidence · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/evidence.js"></script>
+  <style>
+    .evidence-panel { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow-wrap: anywhere; }
+    .evidence-panel a, .evidence-card a, #back { color: var(--accent); }
+    #evidence-import label { margin: .65rem 0; }
+    .evidence-panel select { display: block; max-width: 100%; margin-top: .35rem; padding: .6rem .7rem; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    .evidence-panel pre { white-space: pre-wrap; }
+    .evidence-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+    .evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+    .evidence-card { padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--panel); overflow-wrap: anywhere; }
+    .evidence-card h3 { margin: 0; }
+    .evidence-card h4 { margin: 1rem 0 .25rem; }
+    .evidence-card ul, .evidence-card ol, .evidence-card p { margin: .35rem 0; }
+    .evidence-score { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .evidence-pager { display: flex; gap: .6rem; align-items: baseline; justify-content: end; }
+    .evidence-pager[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Competitive <span>Evidence</span></h1></header>
+    <p><a id="back" href="/">Back to roster</a></p>
+    <section class="evidence-panel" aria-labelledby="import-title">
+      <h2 id="import-title">Open an authorized export</h2>
+      <p class="source-note">Open a provider export or run log you have permission to use. The viewer keeps the file in memory. Use the buttons below the import to share the export with another Tracker page in this browser tab.</p>
+      <form id="evidence-import">
+        <label for="evidence-file">Evidence export (.json)<br><input id="evidence-file" type="file" accept=".json,application/json" required></label>
+        <label><input type="checkbox" required> I have permission to use this export here.</label>
+        <button id="import-button" type="submit" disabled>Open evidence</button>
+        <button id="clear-button" type="button" hidden>Clear evidence</button>
+      </form>
+      <p id="import-status" role="status"></p>
+      <details>
+        <summary>Version 1 file format</summary>
+        <p>Include the source, a UTC export time, and one or both datasets. Use the scope that matches each dataset.</p>
+        <pre>{
+  "schemaVersion": 1,
+  "source": {
+    "provider": "Provider name",
+    "url": "https://example.com/",
+    "permission": {
+      "reference": "Permission reference",
+      "scopes": ["raid-runs:view", "mod-profiles:view"]
+    }
+  },
+  "exportedAt": "YYYY-MM-DDTHH:mm:ssZ",
+  "raidRuns": [],
+  "records": []
+}</pre>
+        <p><strong>Raid runs</strong> require <code>raidId</code> (<code>droid-destruction</code>, <code>order-66</code>, or <code>battle-for-naboo</code>), <code>tier</code> (0–7), observed <code>score</code>, <code>patch</code>, UTC <code>observedAt</code>, and an ordered <code>team</code> whose entries contain <code>unitId</code> and optional <code>unitName</code>. A run can include an HTTPS <code>evidenceUrl</code> and <code>notes</code>.</p>
+        <p><strong>Mod profiles</strong> require <code>unitId</code>, <code>label</code>, <code>mode</code> (<code>general</code>, <code>gac3</code>, <code>gac5</code>, <code>tw</code>, <code>tb</code>, <code>raid</code>, <code>arena</code>, <code>conquest</code>, or <code>custom</code>), <code>season</code> (text or null), <code>cohort</code> (with <code>label</code> and optional <code>league</code>), <code>sampleSize</code> and UTC <code>observedAt</code>. Optional fields include <code>unitName</code>, <code>usagePercent</code>, <code>sets</code> (name and pieces), <code>primaries</code> (slot, stat and optional observedPercent), <code>secondaries</code> (ordered stat names), and <code>targets</code> (stat, value and unit).</p>
+      </details>
+    </section>
+    <section id="evidence-overview" hidden aria-labelledby="overview-title">
+      <div class="evidence-panel">
+        <h2 id="overview-title">Export coverage</h2>
+        <p><a id="source-link" rel="noopener noreferrer"></a><span id="source-date"></span></p>
+        <p id="source-permission"></p>
+        <p id="coverage"></p>
+        <div class="controls">
+          <button id="use-in-raids" type="button" hidden>Use in Raid Teams</button>
+          <button id="use-in-builds" type="button" hidden>Use in Character Builds</button>
+          <p id="handoff-status" role="status"></p>
+        </div>
+        <div class="evidence-filters">
+          <label>Dataset<select id="dataset">
+            <option value="raid">Observed raid runs</option>
+            <option value="mods">Mod profiles</option>
+          </select></label>
+          <label>Find a character<br><input id="evidence-search" type="search"></label>
+          <label id="raid-filter">Raid<select id="evidence-raid"></select></label>
+          <label id="tier-filter">Tier<select id="evidence-tier"></select></label>
+          <label id="patch-filter">Patch<select id="evidence-patch"></select></label>
+          <label id="mode-filter">Game mode<select id="evidence-mode"></select></label>
+          <label id="cohort-filter">Cohort<select id="evidence-cohort"></select></label>
+          <label id="season-filter">Season<select id="evidence-season"></select></label>
+        </div>
+        <p class="source-note" id="evidence-context"></p>
+      </div>
+      <p id="evidence-count" role="status"></p>
+      <div id="evidence-matches" class="evidence-grid"></div>
+      <div id="evidence-pager" class="evidence-pager" hidden>
+        <button id="previous" type="button">Previous</button>
+        <span id="page-number"></span>
+        <button id="next" type="button">Next</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

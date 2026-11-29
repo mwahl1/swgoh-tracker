@@ -59,6 +59,12 @@
         <button type="button" id="export">Export proposal JSON</button>
         <a id="manual-plan" href="/loadouts">Open manual loadout planner</a>
       </div>
+      <div class="controls">
+        <label>Plan name <input id="roster-plan-name" type="text" maxlength="80"></label>
+        <button type="button" id="save-roster-plan">Save plan</button>
+        <a id="open-move-runner" href="/move-runner" hidden>Start move checklist</a>
+      </div>
+      <p id="saved-plan-status" role="status"></p>
       <div id="assignments"></div>
       <section class="build-profile" aria-label="Move and restore checklists">
         <h3>Manual move checklist</h3>

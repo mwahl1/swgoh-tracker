@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet Planner · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/fleet.js"></script>
+  <style>
+    .fleet-intro { margin: 0 0 1.3rem; }
+    .fleet-board { display: grid; grid-template-columns: minmax(21rem, 1.1fr) minmax(0, 1fr); gap: 1.15rem; align-items: start; }
+    .fleet-panel { margin: 0 0 1rem; }
+    .fleet-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); align-items: start; gap: .65rem; }
+    .fleet-selector .unit-portrait { width: 3rem; height: 3rem; }
+    .fleet-choice { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem; }
+    .fleet-choice select, #fleet-name { width: 100%; }
+    .fleet-choice label { margin-bottom: .35rem; }
+    .fleet-choice .unit-portrait:empty { margin-top: .6rem; }
+    .fleet-selection { display: flex; align-items: center; gap: .5rem; min-height: 3.3rem; margin-top: .45rem; font-size: .84rem; }
+    .fleet-selection ul, .fleet-card ul, #fleet-issues { padding-left: 1.15rem; }
+    .fleet-floors { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .6rem; }
+    .fleet-floors input { width: 100%; }
+    .fleet-actions { margin-top: 1.2rem; }
+    .fleet-grid { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); padding: 0; list-style: none; }
+    .fleet-card { background: var(--surface); padding: .8rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .fleet-card p { font-size: .82rem; margin: .55rem 0 0; }
+    .fleet-card h3 { margin: 0; font-size: 1.08rem; line-height: 1.15; }
+    .fleet-card .unit-portrait { width: 3.1rem; height: 3.1rem; }
+    .fleet-ship-title { display: flex; align-items: center; gap: .6rem; min-height: 3.1rem; }
+    .fleet-card summary { font-size: .83rem; }
+    .fleet-card details { margin-top: .65rem; }
+    .fleet-saved-row { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .8rem; }
+    .fleet-saved-row h3, .fleet-saved-row p { margin: .25rem 0; }
+    @media (max-width: 53rem) { .fleet-board { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="fleet-back" href="/">Player dashboard</a>
+        <h1>Fleet <span>Planner</span></h1>
+      </div>
+      <form id="fleet-lookup">
+        <label for="fleet-ally">Ally code</label>
+        <div class="controls">
+          <input id="fleet-ally" inputmode="numeric" autocomplete="off" required>
+          <button>Load roster</button>
+        </div>
+      </form>
+    </header>
+    <p id="fleet-status" role="status"></p>
+    <p class="source-note fleet-intro">Build from owned ships and check ship and crew progress against your goals. Reinforcement capacity depends on the capital ship and game mode. Check your available slots in game. <a href="https://forums.ea.com/discussions/swgoh-technical-issues-en/info-ship-combat-in-star-wars-galaxy-of-heroes/10708022">EA ship combat guide</a></p>
+    <div id="fleet-workspace" class="fleet-board" hidden>
+      <div>
+        <section class="build-profile fleet-panel" aria-labelledby="fleet-builder-title">
+          <h2 id="fleet-builder-title">Build a formation</h2>
+          <form id="fleet-form">
+            <h3>Capital ship</h3>
+            <div id="fleet-capital" class="fleet-selector"></div>
+            <h3>Starting ships</h3>
+            <div id="fleet-starters" class="fleet-selector"></div>
+            <div class="roster-header">
+              <h3>Reinforcements</h3>
+              <label>Slots available in game
+                <select id="fleet-capacity">
+                  <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4" selected>4</option>
+                </select>
+              </label>
+            </div>
+            <div id="fleet-reserves" class="fleet-selector"></div>
+            <h3>Progression goals</h3>
+            <p class="source-note">The planner flags gaps for these goals. Ability upgrades, combat statistics, and battle performance are outside this view.</p>
+            <div class="fleet-floors">
+              <label>Ship stars <input id="fleet-ship-stars" type="number" min="1" max="7" value="7" required></label>
+              <label>Ship level <input id="fleet-ship-level" type="number" min="1" max="85" value="85" required></label>
+              <label>Crew stars <input id="fleet-crew-stars" type="number" min="1" max="7" value="7" required></label>
+              <label>Crew gear <input id="fleet-crew-gear" type="number" min="1" max="13" value="12" required></label>
+            </div>
+            <p id="fleet-readiness" role="status"></p>
+            <ul id="fleet-issues" hidden></ul>
+            <div class="fleet-actions">
+              <label for="fleet-name">Formation name</label>
+              <input id="fleet-name" maxlength="80" required>
+              <button id="fleet-save">Save formation</button>
+              <button id="fleet-new" type="button" class="secondary-action">New formation</button>
+            </div>
+            <p id="fleet-edit-status" role="status"></p>
+          </form>
+        </section>
+        <section class="build-profile fleet-panel" aria-labelledby="fleet-saved-title">
+          <h2 id="fleet-saved-title">Saved formations</h2>
+          <div id="fleet-saved"></div>
+        </section>
+      </div>
+      <section class="build-profile fleet-panel" aria-labelledby="fleet-roster-title">
+        <h2 id="fleet-roster-title">Owned fleet</h2>
+        <div class="controls">
+          <label>Search ships or crew <input id="fleet-search" type="search" autocomplete="off"></label>
+          <label>Show
+            <select id="fleet-kind"><option value="all">All ships</option><option value="capital">Capital ships</option><option value="combat">Combat ships</option></select>
+          </label>
+        </div>
+        <p id="fleet-matches" role="status"></p>
+        <ul id="fleet-roster" class="fleet-grid"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

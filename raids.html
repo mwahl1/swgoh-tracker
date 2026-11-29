@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raid teams · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/raids.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><a id="raid-back" href="/">Player dashboard</a><h1>Raid <span>teams</span></h1></div>
+      <form id="raid-lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls"><input id="ally-code" inputmode="numeric" required><button>Load roster</button></div>
+      </form>
+    </header>
+    <p id="raid-status" role="status">Loading roster from Comlink…</p>
+    <section id="raid-results" hidden>
+      <div class="roster-header">
+        <div><h2 id="raid-name">Droid Destruction</h2><p id="raid-context"></p></div>
+        <div class="controls">
+          <label>Raid <select id="raid-picker"></select></label>
+          <label id="include-era-label"><input type="checkbox" id="include-era"> Adelphi Ranger and B1 have their raid tags in game</label>
+        </div>
+      </div>
+      <dl class="metrics">
+        <div><dt>Non-overlapping attempts</dt><dd id="raid-attempts"></dd></div>
+        <div><dt>Theoretical score ceiling</dt><dd id="raid-ceiling"></dd></div>
+        <div><dt>Planned squads with observed runs</dt><dd id="raid-evidence-count"></dd></div>
+      </dl>
+      <p id="raid-scope" class="source-note"></p>
+      <h3>Highest-ceiling attempt plan</h3>
+      <ol id="raid-attempt-list"></ol>
+      <details class="build-profile">
+        <summary>Which character upgrade raises my ceiling?</summary>
+        <p class="source-note">Simulates one character reaching the next gate, then checks the best non-overlapping lineup again. Costs and actual scores depend on your account and play.</p>
+        <ol id="raid-upgrade-list"></ol>
+      </details>
+      <h2>Compare squad compositions</h2>
+      <div id="raid-squads" class="raid-grid"></div>
+      <details class="build-profile">
+        <summary>Record a score from my account</summary>
+        <p class="source-note">Personal scores are saved in this browser. Pick the exact lineup you used so the result stays tied to that team.</p>
+        <form id="raid-record" class="controls">
+          <label>Lineup <select id="raid-record-lineup" required></select></label>
+          <label>Tier <select id="raid-record-tier" required></select></label>
+          <label>Earned points <input id="raid-record-score" type="number" min="0" step="1" required></label>
+          <label>Patch or session <input id="raid-record-patch" maxlength="80" placeholder="Personal history"></label>
+          <button id="raid-record-submit">Record score</button>
+        </form>
+        <p id="raid-record-status" role="status"></p>
+        <ul id="raid-record-history"></ul>
+      </details>
+      <details class="build-profile">
+        <summary>Optional raid run evidence</summary>
+        <p class="source-note">Import a Tracker evidence JSON file you’re authorized to use. Keep the leader first in each lineup. Scores match the same leader, members, and an eligible tier.</p>
+        <p><a href="/evidence">Open evidence library and sample format</a></p>
+        <label>Evidence file <input id="raid-evidence" type="file" accept=".json,application/json"></label>
+        <label>Observed patch <select id="raid-patch" disabled></select></label>
+        <p id="raid-import-status" role="status"></p>
+      </details>
+      <p class="source-note"><a id="raid-loadouts" href="/loadouts">Prepare mods in the loadout planner</a></p>
+    </section>
+    <footer class="source-note"><a id="raid-mechanics" href="https://forums.ea.com/blog/swgoh-game-info-hub-en/droid-destruction---raid-mechanics-and-encounter-overview/13861194">Capital Games raid mechanics</a> · <a id="raid-guide" href="https://swgoh.gg/raids/droiddestruction/">SWGOH.GG raid guide</a>. Portraits from SWGOH.GG. This project is not endorsed by or affiliated with EA or its licensors.</footer>
+  </main>
+</body>
+</html>

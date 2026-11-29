@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account Progression · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/progression.js"></script>
+  <style>
+    .progression-controls { align-items: end; margin-block: 1.25rem; }
+    .progression-controls select { display: block; }
+    .progression-changes { min-width: 15rem; white-space: normal; text-align: left; }
+    .progression-results { margin-top: 2rem; }
+    #capture-summary { margin-bottom: 1.25rem; }
+    #progression-rows th { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p><a id="back" href="/">SWGOH Tracker</a></p>
+        <h1>Account <span>Progression</span></h1>
+      </div>
+      <form id="capture">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Capture live snapshot</button>
+        </div>
+      </form>
+    </header>
+    <nav class="tool-navigation" aria-label="Progression tools">
+      <a id="audit-link" href="/audit">Account audit</a>
+      <a id="teams-link" href="/teams">Teams and farming priorities</a>
+    </nav>
+    <p class="source-note">Capture equipped roster data from Comlink, then compare stars, gear, relics, levels, and mod counts. This browser keeps the latest 24 captures for each account.</p>
+    <p id="status" role="status"></p>
+    <section id="history" hidden aria-labelledby="account">
+      <h2 id="account"></h2>
+      <dl class="metrics" id="capture-summary">
+        <div><dt>Saved captures</dt><dd id="capture-count"></dd></div>
+        <div><dt>Latest roster units</dt><dd id="latest-units"></dd></div>
+        <div><dt>Latest equipped mods</dt><dd id="latest-mods"></dd></div>
+      </dl>
+      <p id="latest-source" class="source-note"></p>
+      <p id="waiting" class="source-note">Capture again when the roster has changed to compare with this baseline.</p>
+    </section>
+    <section id="comparison" class="progression-results" hidden aria-labelledby="comparison-heading">
+      <h2 id="comparison-heading">Compare two captures</h2>
+      <div class="controls progression-controls">
+        <label>Earlier capture <select id="earlier"></select></label>
+        <label>Later capture <select id="later"></select></label>
+      </div>
+      <p id="comparison-source" class="source-note"></p>
+      <p id="comparison-status" role="status"></p>
+      <div id="comparison-details" hidden>
+        <dl class="metrics">
+          <div><dt>Newly observed units</dt><dd id="new-units"></dd></div>
+          <div><dt>Units with upgrades</dt><dd id="advanced-units"></dd></div>
+          <div><dt>Units with changed mod counts</dt><dd id="changed-mods"></dd></div>
+        </dl>
+        <div class="controls progression-controls">
+          <label for="unit-filter">Find unit <input id="unit-filter" type="search" placeholder="Name or unit ID"></label>
+          <label>Show
+            <select id="show">
+              <option value="changed">Changes</option>
+              <option value="roster">Roster observations</option>
+              <option value="upgrades">Upgrades</option>
+              <option value="mods">Equipped mod count changes</option>
+              <option value="unknown">Unknown field coverage</option>
+            </select>
+          </label>
+        </div>
+        <p class="source-note">A unit missing from either capture reflects what Comlink returned. A field needs values in both captures to count as a change.</p>
+        <p id="matches" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Changes between captures">
+          <table>
+            <thead><tr><th scope="col">Unit</th><th scope="col" class="progression-changes">Changes</th><th scope="col" class="progression-changes">Unavailable fields</th></tr></thead>
+            <tbody id="progression-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

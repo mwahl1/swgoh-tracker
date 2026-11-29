@@ -1,6 +1,7 @@
 import { recommendMods } from './optimize.js';
 import { buildMoveChecklist } from './move-checklist.js';
 import { mergeStoredInventory, readInventory } from './inventory-data.js';
+import { savePlan } from './plans.js';
 
 const shapeNames = ['Square', 'Arrow', 'Diamond', 'Triangle', 'Circle', 'Cross'];
 const shapeName = slot => shapeNames[slot - 2] ?? `Slot ${slot}`;
@@ -156,6 +157,8 @@ async function initialize() {
   const progressLabel = element('progress-label');
   const results = element('results');
   const exportButton = element('export');
+  const saveButton = element('save-roster-plan');
+  const runner = element('open-move-runner');
   const priority = [];
   let proposal;
 
@@ -208,6 +211,13 @@ async function initialize() {
     else eligible.push({ unit, build, name: character.name });
   }
   const byName = eligible.slice().sort((first, second) => first.name.localeCompare(second.name));
+  const lineup = (params.get('units') ?? '').split(',').slice(0, 5);
+  const eligibleByBaseId = new Map(eligible.map(entry => [baseId(entry.unit.id), entry]));
+  for (const id of new Set(lineup)) {
+    const entry = eligibleByBaseId.get(id);
+    if (entry) priority.push(entry);
+  }
+  if (priority.length) custom.checked = true;
   const locks = element('locked-units');
   const lockChoices = snapshot.roster.flatMap(unit => {
     const character = byId.get(baseId(unit.id));
@@ -238,6 +248,8 @@ async function initialize() {
   function renderOrder() {
     if (proposal) {
       proposal = undefined;
+      runner.hidden = true;
+      element('saved-plan-status').textContent = '';
       progressLabel.textContent = '';
       results.hidden = true;
     }
@@ -292,6 +304,19 @@ async function initialize() {
   exportButton.addEventListener('click', () => {
     if (proposal) download(proposal, `swgoh-${allyCode}-roster-remod.json`);
   });
+  saveButton.addEventListener('click', () => {
+    if (!proposal) return;
+    try {
+      const saved = savePlan(localStorage, proposal, element('roster-plan-name').value, catalog);
+      element('saved-plan-status').textContent = `Saved “${saved.name}” on this browser.`;
+      runner.href = `/move-runner?${new URLSearchParams({ planId: saved.id, allyCode })}`;
+      runner.hidden = !proposal.checklist;
+      saveButton.disabled = true;
+    } catch (error) {
+      element('saved-plan-status').textContent = error.message;
+    }
+  });
+  element('roster-plan-name').addEventListener('input', () => { saveButton.disabled = !proposal; });
 
   run.addEventListener('submit', async event => {
     event.preventDefault();
@@ -301,6 +326,9 @@ async function initialize() {
     const includeReleasedMods = reuseDisplaced.checked;
     const lockedUnits = [...locks.selectedOptions].map(option => option.value);
     options.disabled = true;
+    runner.hidden = true;
+    element('saved-plan-status').textContent = '';
+    saveButton.disabled = false;
     results.hidden = true;
     progress.hidden = false;
     progress.value = 0;

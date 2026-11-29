@@ -1,3 +1,5 @@
+import { characterPortrait, modSlotBadge } from '/unit-visuals.js';
+
 const element = id => document.getElementById(id);
 const number = new Intl.NumberFormat();
 const display = value => value == null ? 'Unavailable' : number.format(value);
@@ -10,6 +12,7 @@ const exportButton = element('export-snapshot');
 let roster = [];
 let snapshot;
 let characters = new Map();
+let modDefinitions = new Map();
 
 const initialCode = new URLSearchParams(location.search).get('allyCode');
 const validCode = code => /^[1-9]{9}$/.test(code ?? '');
@@ -65,6 +68,8 @@ function renderMods(cell, unit) {
     for (const mod of unit.equippedMods) {
       const item = document.createElement('li');
       const title = document.createElement('strong');
+      const definition = modDefinitions.get(mod.definitionId);
+      if (definition) item.append(modSlotBadge(definition.slot), ' ');
       title.textContent = `Mod ${mod.definitionId ?? 'Unavailable'} · Level ${display(mod.level)} · Tier ID ${display(mod.tier)}`;
       const primary = document.createElement('div');
       primary.textContent = `Primary · ${describeStat(mod.primary)}`;
@@ -81,7 +86,7 @@ function renderRoster() {
   const search = filter.value.trim().toLowerCase();
   const matches = roster.filter(unit => {
     const id = unit.id ?? '';
-    return id.toLowerCase().includes(search) || characters.get(id.split(':')[0])?.toLowerCase().includes(search);
+    return id.toLowerCase().includes(search) || characters.get(id.split(':')[0])?.name.toLowerCase().includes(search);
   });
   element('matches').textContent = `${number.format(matches.length)} of ${number.format(roster.length)} units`;
   element('rows').replaceChildren(...matches.map(unit => {
@@ -90,10 +95,11 @@ function renderRoster() {
     cell.scope = 'row';
     const baseId = unit.id?.split(':')[0];
     const character = characters.get(baseId);
-    if (character && character !== baseId && snapshot) {
+    if (character && snapshot) {
       const link = document.createElement('a');
-      link.href = `/builds?${new URLSearchParams({ allyCode: snapshot.allyCode, unit: baseId })}`;
-      link.textContent = character;
+      link.className = 'unit-label';
+      link.href = `/${typeof character.capital === 'boolean' ? 'fleet' : 'builds'}?${new URLSearchParams({ allyCode: snapshot.allyCode, unit: baseId })}`;
+      link.append(characterPortrait(character), character.name);
       cell.append(link);
     } else {
       cell.textContent = unit.id ?? 'Unavailable';
@@ -133,6 +139,7 @@ form.addEventListener('submit', async event => {
       player.guild,
     ].filter(Boolean).join(' · ');
     element('units').textContent = display(player.roster?.length);
+    element('power').textContent = display(player.power?.total);
     element('mods').textContent = display(player.mods);
     element('datacrons').textContent = display(player.datacrons);
     roster = player.roster ?? [];
@@ -156,6 +163,12 @@ form.requestSubmit();
 fetch('/api/character-builds').then(async response => {
   if (!response.ok) return;
   const data = await response.json();
-  characters = new Map(data.characters.map(unit => [unit.id, unit.name]));
+  characters = new Map([...data.characters, ...(data.ships ?? [])].map(unit => [unit.id, unit]));
   if (snapshot) renderRoster();
+}).catch(() => {});
+
+fetch('/api/mod-definitions').then(async response => {
+  if (!response.ok) return;
+  const data = await response.json();
+  modDefinitions = new Map(data.definitions.map(mod => [mod.id, mod]));
 }).catch(() => {});

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grand Arena · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/grand-arena.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="back" href="/">Player dashboard</a>
+        <h1>Grand <span>Arena</span></h1>
+      </div>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" required>
+          <button>Load profile</button>
+        </div>
+      </form>
+    </header>
+    <nav class="tool-navigation" aria-label="Grand Arena tools">
+      <a id="squads" href="/teams">Squad planner</a>
+      <a id="fleets" href="/fleet">Fleet planner</a>
+      <a href="https://swgoh.gg/gac/">SWGOH.GG Grand Arena reference</a>
+    </nav>
+    <p id="status" role="status">Loading Grand Arena profile from Comlink…</p>
+    <section id="profile" hidden aria-labelledby="player">
+      <h2 id="player"></h2>
+      <dl class="metrics">
+        <div><dt>Grand Arena skill rating</dt><dd id="rating"></dd></div>
+        <div><dt>League</dt><dd id="league"></dd></div>
+        <div><dt>Reported division ID</dt><dd id="division"></dd></div>
+      </dl>
+      <details class="build-profile">
+        <summary>Galactic Power breakdown</summary>
+        <dl class="metrics">
+          <div><dt>Total</dt><dd id="power-total"></dd></div>
+          <div><dt>Characters</dt><dd id="power-characters"></dd></div>
+          <div><dt>Ships</dt><dd id="power-ships"></dd></div>
+        </dl>
+      </details>
+      <section class="build-profile" aria-labelledby="season-heading">
+        <div class="roster-header">
+          <div>
+            <h2 id="season-heading">Reported seasons</h2>
+            <p class="source-note">Each row shows the league, division ID, and season points reported for that season.</p>
+          </div>
+          <label for="format">Battle format <select id="format"></select></label>
+        </div>
+        <p id="season-count" role="status"></p>
+        <div class="table-scroll" id="season-table" tabindex="0" role="region" aria-label="Reported Grand Arena seasons">
+          <table>
+            <thead>
+              <tr><th scope="col">Season</th><th scope="col">Format</th><th scope="col">League</th><th scope="col">Reported division ID</th><th scope="col">Season points</th></tr>
+            </thead>
+            <tbody id="season-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

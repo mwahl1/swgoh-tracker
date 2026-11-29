@@ -9,19 +9,55 @@
 </head>
 <body>
   <main>
-    <header><h1>Character <span>builds</span></h1><a id="back" href="/">Player dashboard</a></header>
-    <p class="source-note">Browse gear-tier recommendations from the game client. These builds reflect in-game guidance. Competitive meta profiles require an approved data feed.</p>
+    <header>
+      <h1>Character <span>builds</span></h1>
+      <nav class="tool-navigation" aria-label="Character build tools">
+        <a id="back" href="/">Player dashboard</a>
+        <a id="evidence-viewer" href="/evidence">Evidence viewer</a>
+      </nav>
+    </header>
+    <p class="source-note">Browse in-game recommendations by gear tier and inspect contextual profiles from an authorized evidence export.</p>
     <p id="build-status" role="status">Loading character builds from Comlink…</p>
+    <form id="build-evidence-import" class="build-profile">
+      <h2>Build evidence</h2>
+      <div class="controls">
+        <label>Authorized evidence JSON <input id="build-evidence-file" type="file" accept=".json,application/json" required></label>
+        <button id="open-build-evidence">Open evidence</button>
+        <button id="clear-build-evidence" type="button" hidden>Clear evidence</button>
+      </div>
+      <p id="build-evidence-status" role="status"></p>
+      <p id="build-evidence-source" class="source-note" hidden>
+        <a id="build-evidence-provider" rel="noopener noreferrer"></a><span id="build-evidence-source-date"></span>
+      </p>
+    </form>
     <section id="build-browser" hidden aria-label="Browse character builds">
       <div class="controls">
         <label>Find character <input id="build-search" type="search" placeholder="Name or unit ID"></label>
         <label>Character <select id="build-unit"></select></label>
         <label>Gear tier <input id="build-tier" type="number" min="1" max="13" value="13"></label>
         <label><input id="changed-only" type="checkbox" disabled> Changed recommendations</label>
+        <label id="with-evidence-label" hidden><input id="with-evidence" type="checkbox"> Characters with imported profiles</label>
       </div>
       <p id="build-changes" role="status"></p>
       <article id="build-profile" class="build-profile" aria-live="polite"></article>
+      <details id="build-abilities" class="build-profile" hidden>
+        <summary>Ability levels and special upgrades</summary>
+        <p id="ability-status" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Ability levels">
+          <table>
+            <thead><tr><th scope="col">Ability</th><th scope="col">Current level</th><th scope="col">Max level</th><th scope="col">Zeta and Omicron upgrades</th></tr></thead>
+            <tbody id="ability-rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <section id="build-contexts" class="build-profile" aria-labelledby="build-context-title" hidden>
+        <h2 id="build-context-title">Imported profiles</h2>
+        <p id="build-context-count" role="status"></p>
+        <label id="build-context-control" hidden>Profile <select id="build-context"></select></label>
+        <article id="build-context-detail" aria-live="polite"></article>
+      </section>
     </section>
+    <footer class="source-note">Portraits from <a href="https://swgoh.gg/">SWGOH.GG</a>. This project is not endorsed by or affiliated with EA or its licensors.</footer>
   </main>
 </body>
 </html>

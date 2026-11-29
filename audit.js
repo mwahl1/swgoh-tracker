@@ -1,3 +1,5 @@
+import { characterPortrait } from './unit-visuals.js';
+
 const modSlots = new Map([[2, 'Square'], [3, 'Arrow'], [4, 'Diamond'], [5, 'Triangle'], [6, 'Circle'], [7, 'Cross']]);
 
 function numberOrNull(value) {
@@ -65,7 +67,8 @@ function setupAudit() {
     heading.scope = 'row';
     const build = document.createElement('a');
     build.href = '/builds?' + new URLSearchParams({ allyCode, unit: entry.id });
-    build.textContent = entry.name;
+    build.className = 'unit-label';
+    build.append(characterPortrait(entry), entry.name);
     heading.append(build);
     row.append(heading);
 
@@ -133,13 +136,15 @@ function setupAudit() {
       if (!Array.isArray(player.roster)) throw new Error('Comlink did not return a roster for this player.');
       if (!Array.isArray(builds.characters)) throw new Error('Character metadata is unavailable.');
       const useModCatalog = Boolean(catalog && catalog.version === builds.version && !catalog.stale && !builds.stale);
-      const byCharacter = new Map(builds.characters.map(entry => [entry.id, entry.name]));
+      const byCharacter = new Map(builds.characters.map(entry => [entry.id, entry]));
       const byDefinition = new Map((useModCatalog ? catalog.definitions : []).map(entry => [entry.id, entry]));
       const setSizes = new Map((useModCatalog ? catalog.sets : []).map(entry => [entry.id, entry.requiredPieces]));
       rows = player.roster.flatMap(unit => {
         const id = unit.id?.split(':')[0];
-        if (!byCharacter.has(id) || !(unit.level >= 50)) return [];
-        return [{ id, name: byCharacter.get(id) || id, gear: unit.gear, ...auditUnit(unit.equippedMods, byDefinition, setSizes) }];
+        const metadata = byCharacter.get(id);
+        if (!metadata || !(unit.level >= 50)) return [];
+        return [{ id, name: metadata.name || id, thumbnail: metadata.thumbnail, gear: unit.gear,
+          ...auditUnit(unit.equippedMods, byDefinition, setSizes) }];
       });
       allyCode = requested;
       input.value = allyCode;

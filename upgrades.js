@@ -23,7 +23,7 @@ function upgradeCandidates(roster, catalog, builds) {
     const character = characters.get(unit.id?.split(':')[0]);
     const profile = character?.profiles.findLast(build => unit.gear >= build.minimumGearTier);
     for (const mod of unit.equippedMods ?? []) {
-      if (!Number.isInteger(mod.level) || mod.level < 1 || mod.level >= 15) continue;
+      if (!Number.isInteger(mod.level) || mod.level < 1 || mod.level > 15) continue;
       const definition = definitions.get(mod.definitionId);
       const recommendedPrimary = profile?.primaries.find(primary => primary.slot === definition?.slot);
       const primary = recommendedPrimary && mod.primary?.statId != null
@@ -34,7 +34,8 @@ function upgradeCandidates(roster, catalog, builds) {
         : null;
       const fit = Number(primary === true) + Number(set === true);
       rows.push({
-        owner: character?.name ?? unit.id, mod, definition, setName: sets.get(definition?.setId), primary, set, secondaries, fit,
+        owner: character?.name ?? unit.id, gear: unit.gear,
+        mod, definition, setName: sets.get(definition?.setId), primary, set, secondaries, fit,
         nextMilestone: [3, 6, 9, 12].find(level => level > mod.level) ?? null,
       });
     }
@@ -54,10 +55,39 @@ try {
   const reportMatch = match => match == null ? 'unknown' : match ? 'recommended' : 'outside guidance';
   const owner = el('owner');
   const fitOnly = el('fit-only');
+  const sliceOptions = el('slice-options');
+  let sliceCatalog;
+  let sliceQuotes;
+  let fetching = false;
+  function filter(row) {
+    return (!fitOnly.checked || row.fit === 2) && row.owner?.toLowerCase().includes(owner.value.trim().toLowerCase());
+  }
+  function renderSlice() {
+    if (!sliceOptions.open || !sliceQuotes) return;
+    const candidates = rows.filter(row => row.mod.level === 15 && filter(row))
+      .flatMap(row => {
+        const quote = sliceQuotes.get(`${row.mod.definitionId}:${row.mod.tier}`);
+        return quote && (!quote.minimumEquipGear || row.gear >= quote.minimumEquipGear) ? [{ row, quote }] : [];
+      });
+    el('slice-status').textContent = `${formatter.format(candidates.length)} candidates · Comlink game data ${sliceCatalog.version}${sliceCatalog.stale ? ' · Cached recipes' : ''}${candidates.length > 80 ? ' · top 80 shown' : ''}`;
+    el('slice-candidates').replaceChildren(...candidates.slice(0, 80).map(({ row, quote }) => {
+      const item = document.createElement('tr');
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = row.owner;
+      item.append(label);
+      const mod = [slotNames[row.definition?.slot - 2], row.setName].filter(Boolean).join(' · ');
+      const grade = (rarity, tier) => `${rarity}${'EDCBA'[tier - 1]}`;
+      const materials = quote.materials.map(material => `${formatter.format(material.quantity)} × ${material.name}`).join(' · ');
+      for (const value of [
+        mod, `${grade(quote.fromRarity, quote.fromTier)} → ${grade(quote.toRarity, quote.toTier)}`,
+        formatter.format(quote.credits), materials,
+      ]) item.insertCell().textContent = value;
+      return item;
+    }));
+  }
   function render() {
-    const query = owner.value.trim().toLowerCase();
-    const candidates = rows.filter(row => (!fitOnly.checked || row.fit === 2) &&
-      row.owner?.toLowerCase().includes(query));
+    const candidates = rows.filter(row => row.mod.level < 15 && filter(row));
     el('matches').textContent = `${formatter.format(candidates.length)} candidates${candidates.length > 80 ? ' · top 80 shown' : ''}`;
     el('candidates').replaceChildren(...candidates.slice(0, 80).map(row => {
       const element = document.createElement('tr');
@@ -77,7 +107,24 @@ try {
       ]) element.insertCell().textContent = value;
       return element;
     }));
+    renderSlice();
   }
+  sliceOptions.addEventListener('toggle', async () => {
+    if (!sliceOptions.open || fetching) return;
+    if (sliceQuotes) return renderSlice();
+    fetching = true;
+    el('slice-status').textContent = 'Loading next-step recipes from Comlink…';
+    try {
+      sliceCatalog = await get('/api/mod-costs');
+      if (sliceCatalog.version !== catalog.version) throw new Error('The recipe and mod catalogs have different versions. Reload the advisor.');
+      sliceQuotes = new Map(sliceCatalog.quotes.map(quote => [`${quote.definitionId}:${quote.fromTier}`, quote]));
+      renderSlice();
+    } catch (error) {
+      el('slice-status').textContent = error.message;
+    } finally {
+      fetching = false;
+    }
+  });
   owner.addEventListener('input', render);
   fitOnly.addEventListener('change', render);
   status.textContent = `${player.name ?? allyCode} · Equipped mod snapshot · Comlink game data ${catalog.version}${catalog.stale || builds.stale ? ' · Cached definitions' : ''}`;

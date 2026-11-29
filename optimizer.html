@@ -10,15 +10,17 @@
 <body>
   <main>
     <header><h1>Find <span>better mods</span></h1><a id="back" href="/">Player dashboard</a></header>
-    <p class="source-note">Search equipped mods and any imported unequipped mods for a character's in-game build. The planner favors completed recommended sets, then matching primaries, recommended secondary stat presence, and keeping current mods. It scores build fit without predicting final character stats or battle outcomes.</p>
+    <p class="source-note">Search equipped mods and any imported unequipped mods for a character's in-game build. The planner favors completed recommended sets, then matching primaries, recommended secondary stat presence, and keeping current mods.</p>
     <p id="status" role="status">Loading player and build data from Comlink…</p>
     <form id="optimizer" hidden>
       <div class="controls">
         <label>Character <select id="target"></select></label>
         <label><input type="checkbox" id="protect"> Keep mods on other characters</label>
+        <label id="objective-control" hidden><input type="checkbox" id="use-evidence-objective"> Use selected imported profile</label>
         <button>Generate plan</button>
       </div>
     </form>
+    <p id="objective-source" class="source-note" role="status"></p>
     <section id="plan" class="build-profile" hidden aria-labelledby="plan-title">
       <h2 id="plan-title">Proposed loadout</h2>
       <p id="summary" role="status"></p>
@@ -27,6 +29,23 @@
       </div>
       <p id="donors"></p>
       <a id="manual-plan" href="/loadouts">Open the manual loadout planner</a>
+      <section id="stat-comparison" class="build-profile" hidden aria-labelledby="stat-title">
+        <div class="roster-header">
+          <h3 id="stat-title">Character sheet stats</h3>
+          <button id="compare-stats" type="button" aria-controls="stat-results">Compare character sheet stats</button>
+        </div>
+        <p class="source-note">Compare estimated sheet stats before and after the proposed loadout using mods observed in the live roster. Battle effects and raid outcomes are outside this calculation.</p>
+        <p id="stat-status" role="status"></p>
+        <div id="stat-results" hidden>
+          <p id="stat-source" class="source-note"></p>
+          <div class="table-scroll" role="region" aria-label="Character sheet stat comparison" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Stat</th><th scope="col">Current</th><th scope="col">Proposed</th><th scope="col">Change</th></tr></thead>
+              <tbody id="stat-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 </body>

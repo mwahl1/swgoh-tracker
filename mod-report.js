@@ -1,3 +1,5 @@
+import { characterPortrait, modSlotBadge } from './unit-visuals.js';
+
 const stats = new Map([
   [1, ['Health', 'defense']], [5, ['Speed', 'speed']], [16, ['Critical damage', 'offense']],
   [17, ['Potency', 'utility']], [18, ['Tenacity', 'utility']], [28, ['Protection', 'defense']],
@@ -87,6 +89,7 @@ function setupReport() {
   const next = element('next');
   const pageSize = 50;
   let mods = [];
+  let characters = new Map();
   let page = 0;
 
   function statLabel(stat) {
@@ -102,12 +105,19 @@ function setupReport() {
     const row = document.createElement('tr');
     const heading = document.createElement('th');
     heading.scope = 'row';
-    heading.textContent = mod.owner ?? 'Unavailable';
+    const owner = document.createElement('span');
+    owner.className = 'unit-label';
+    const metadata = characters.get(mod.ownerId?.split(':')[0]);
+    owner.append(characterPortrait({ name: mod.owner, thumbnail: metadata?.thumbnail }), mod.owner ?? 'Unavailable');
+    heading.append(owner);
     row.append(heading);
-    const identity = mod.catalog
-      ? [slotNames.get(mod.catalog.slot) ?? 'Slot ' + mod.catalog.slot, setNames.get(mod.catalog.setId) ?? 'Set ' + mod.catalog.setId].join(' · ')
-      : mod.definitionId ?? '—';
-    for (const value of [identity, display(mod.level), display(mod.speed), display(mod.offense), display(mod.defense), display(mod.overall)]) {
+    const identity = row.insertCell();
+    if (mod.catalog) {
+      identity.append(modSlotBadge(mod.catalog.slot), ' · ', setNames.get(mod.catalog.setId) ?? 'Set ' + mod.catalog.setId);
+    } else {
+      identity.textContent = mod.definitionId ?? '—';
+    }
+    for (const value of [display(mod.level), display(mod.speed), display(mod.offense), display(mod.defense), display(mod.overall)]) {
       row.insertCell().textContent = value;
     }
 
@@ -189,15 +199,22 @@ function setupReport() {
       const catalogRequest = fetch('/api/mod-definitions', { signal: AbortSignal.timeout(12000) })
         .then(response => response.ok ? response.json() : null)
         .catch(() => null);
+      const characterRequest = fetch('/api/character-builds', { signal: AbortSignal.timeout(18000) })
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null);
       const response = await fetch('/api/player?allyCode=' + allyCode);
       const player = await response.json();
       if (!response.ok) throw new Error(player.error || 'Could not load the player.');
       if (!Array.isArray(player.roster)) throw new Error('Comlink did not return a roster for this player.');
       const availableUnits = player.roster.filter(unit => Array.isArray(unit.equippedMods));
       if (!availableUnits.length && player.roster.length) throw new Error('Comlink did not return equipped mod details for this roster.');
-      const catalog = await catalogRequest;
+      const [catalog, builds] = await Promise.all([catalogRequest, characterRequest]);
       const definitions = new Map((catalog?.definitions ?? []).map(definition => [definition.id, definition]));
-      mods = reportMods(availableUnits).map(mod => ({ ...mod, catalog: definitions.get(mod.definitionId) }));
+      characters = new Map((builds?.characters ?? []).map(unit => [unit.id, unit]));
+      const namedUnits = availableUnits.map(unit => ({
+        ...unit, name: characters.get(unit.id?.split(':')[0])?.name ?? unit.name,
+      }));
+      mods = reportMods(namedUnits).map(mod => ({ ...mod, catalog: definitions.get(mod.definitionId) }));
       const previousSlot = slot.value;
       const previousSet = set.value;
       slot.replaceChildren(new Option('All slots', ''), ...[...slotNames].map(([id, label]) => new Option(label, id)));

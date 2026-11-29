@@ -1,9 +1,9 @@
 import { createVersionedCatalog } from './comlink-mod-definitions.js';
 
-// units | modRecommendation | statMod and statModSet | recommendedSquad
-const BUILD_DATA = (137438953472n | 134217728n | 33554432n | 2199023255552n).toString();
+// units | modRecommendation | statMod and statModSet | recommendedSquad | category
+const BUILD_DATA = (137438953472n | 134217728n | 33554432n | 2199023255552n | 1n).toString();
 
-function localizationMap(response) {
+export function localizationMap(response) {
   const source = response?.['Loc_ENG_US.txt'];
   if (typeof source !== 'string') return new Map();
   return new Map(source.split(/\r?\n/).filter(line => line.includes('|') && !line.startsWith('#')).map(line => {
@@ -26,12 +26,27 @@ export function createCharacterBuildCatalog(baseUrl) {
       !Array.isArray(data.statModSet)) throw new Error('Comlink returned incomplete character builds.');
 
     const names = localizationMap(localization);
+    const visibleCategories = new Map((data.category ?? []).filter(category => category.visible)
+      .map(category => [category.id, names.get(category.descKey)]));
     const recommendations = new Map(data.modRecommendation.map(profile => [profile.id, profile]));
     const sets = data.statModSet.map(set => ({ id: set.id, label: names.get(set.name) || set.name, requiredPieces: set.setCount }));
     const characters = new Map();
+    const ships = new Map();
     for (const unit of data.units) {
-      if (unit.combatType !== 1 || typeof unit.baseId !== 'string' ||
+      if (typeof unit.baseId !== 'string' ||
           !unit.categoryId?.includes('any_obtainable')) continue;
+      if (unit.combatType === 2) {
+        if ((ships.get(unit.baseId)?.rarity ?? 0) >= unit.rarity) continue;
+        const role = unit.categoryId.find(category => category.startsWith('role_'))?.slice(5) ?? null;
+        ships.set(unit.baseId, {
+          id: unit.baseId, name: names.get(unit.nameKey) || unit.baseId, rarity: unit.rarity,
+          thumbnail: unit.thumbnailName, role, capital: role === 'capital',
+          alignment: unit.categoryId.includes('alignment_light') ? 'light' : unit.categoryId.includes('alignment_dark') ? 'dark' : null,
+          crew: [...new Set((unit.crew ?? []).map(member => member.unitId?.split(':')[0]).filter(Boolean))],
+        });
+        continue;
+      }
+      if (unit.combatType !== 1) continue;
       if (characters.get(unit.baseId)?.rarity >= unit.rarity) continue;
       const profiles = (unit.modRecommendation ?? []).flatMap(ref => {
         const recommendation = recommendations.get(ref.recommendationSetId);
@@ -46,6 +61,11 @@ export function createCharacterBuildCatalog(baseUrl) {
       }).sort((a, b) => a.minimumGearTier - b.minimumGearTier);
       characters.set(unit.baseId, {
         id: unit.baseId, name: names.get(unit.nameKey) || unit.baseId, rarity: unit.rarity,
+        thumbnail: unit.thumbnailName,
+        raidTags: unit.categoryId.filter(category => /^raid_[a-z0-9_]+_allowed$/.test(category)),
+        skillIds: [...new Set((unit.skillReference ?? []).map(reference => reference.skillId).filter(Boolean))],
+        factions: unit.categoryId.flatMap(id => /^(affiliation|profession|species)_/.test(id) && visibleCategories.get(id)
+          ? [visibleCategories.get(id)] : []),
         role: unit.categoryId.find(category => category.startsWith('role_'))?.slice(5) ?? null,
         profiles,
       });
@@ -61,6 +81,6 @@ export function createCharacterBuildCatalog(baseUrl) {
         units: squad.unitDefId,
       }];
     });
-    return { version, localized: names.size > 0, characters: [...characters.values()], sets, suggestedSquads };
+    return { version, localized: names.size > 0, characters: [...characters.values()], ships: [...ships.values()], sets, suggestedSquads };
   });
 }
