@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SWGOH <span>Tracker</span></h1>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Load player</button>
+        </div>
+      </form>
+    </header>
+    <p id="status" role="status">Enter your ally code to load your roster from Comlink.</p>
+    <p class="source-note">Comlink returns a player snapshot on each lookup. Mod details cover equipped mods only. Unit and mod identifiers, tier IDs, and stat values are shown as returned by Comlink.</p>
+    <section id="overview" hidden aria-labelledby="player">
+      <h2 id="player"></h2>
+      <p id="profile"></p>
+      <dl class="metrics">
+        <div><dt>Roster units</dt><dd id="units"></dd></div>
+        <div><dt>Equipped mods</dt><dd id="mods"></dd></div>
+        <div><dt>Datacrons</dt><dd id="datacrons"></dd></div>
+      </dl>
+      <section id="roster" aria-labelledby="roster-heading">
+        <div class="roster-header">
+          <h2 id="roster-heading">Roster</h2>
+          <label>Filter by unit ID <input id="filter" type="search"></label>
+        </div>
+        <p id="matches" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Roster table">
+          <table>
+            <thead><tr><th scope="col">Unit ID</th><th scope="col">Level</th><th scope="col">Stars</th><th scope="col">Gear tier</th><th scope="col">Relic tier ID</th><th scope="col">Equipped mods</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
