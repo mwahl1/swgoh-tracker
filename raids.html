@@ -26,19 +26,19 @@
         </div>
       </div>
       <dl class="metrics">
-        <div><dt>Non-overlapping attempts</dt><dd id="raid-attempts"></dd></div>
-        <div><dt>Theoretical score ceiling</dt><dd id="raid-ceiling"></dd></div>
-        <div><dt>Planned squads with observed runs</dt><dd id="raid-evidence-count"></dd></div>
+        <div><dt>Attempts you can fill</dt><dd id="raid-attempts"></dd></div>
+        <div><dt>Maximum possible points</dt><dd id="raid-ceiling"></dd></div>
+        <div><dt>Suggested teams with recorded scores</dt><dd id="raid-evidence-count"></dd></div>
       </dl>
       <p id="raid-scope" class="source-note"></p>
-      <h3>Highest-ceiling attempt plan</h3>
+      <h3>Use these teams today</h3>
       <ol id="raid-attempt-list"></ol>
       <details class="build-profile">
-        <summary>Which character upgrade raises my ceiling?</summary>
-        <p class="source-note">Simulates one character reaching the next gate, then checks the best non-overlapping lineup again. Costs and actual scores depend on your account and play.</p>
+        <summary>Who should I upgrade first?</summary>
+        <p class="source-note">See how training one character could unlock a harder difficulty or give you another team to use.</p>
         <ol id="raid-upgrade-list"></ol>
       </details>
-      <h2>Compare squad compositions</h2>
+      <h2>Compare your teams with the examples</h2>
       <div id="raid-squads" class="raid-grid"></div>
       <details class="build-profile">
         <summary>Record a score from my account</summary>
@@ -54,7 +54,7 @@
         <ul id="raid-record-history"></ul>
       </details>
       <details class="build-profile">
-        <summary>Optional raid run evidence</summary>
+        <summary>Compare with recorded raid scores</summary>
         <p class="source-note">Import a Tracker evidence JSON file you’re authorized to use. Keep the leader first in each lineup. Scores match the same leader, members, and an eligible tier.</p>
         <p><a href="/evidence">Open evidence library and sample format</a></p>
         <label>Evidence file <input id="raid-evidence" type="file" accept=".json,application/json"></label>

@@ -52,6 +52,7 @@ const assets = {
   '/loadouts.css': ['loadouts.css', 'text/css'],
   '/teams': ['teams.html', 'text/html'],
   '/teams.js': ['teams.js', 'text/javascript'],
+  '/gac-lineups.js': ['gac-lineups.js', 'text/javascript'],
   '/builds': ['builds.html', 'text/html'],
   '/builds.js': ['builds.js', 'text/javascript'],
   '/optimizer': ['optimizer.html', 'text/html'],

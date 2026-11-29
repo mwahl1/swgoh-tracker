@@ -54,8 +54,11 @@ function renderSeasons() {
 }
 
 function setLinks(allyCode) {
-  for (const [id, path] of [['back', '/'], ['squads', '/teams'], ['fleets', '/fleet']]) {
-    element(id).href = `${path}?allyCode=${allyCode}`;
+  for (const [id, path, mode] of [['back', '/'], ['squads-three', '/teams', 'gac3'],
+    ['squads', '/teams', 'gac5'], ['fleets', '/fleet']]) {
+    const params = new URLSearchParams({ allyCode });
+    if (mode) params.set('mode', mode);
+    element(id).href = `${path}?${params}`;
   }
 }
 

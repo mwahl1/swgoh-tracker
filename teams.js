@@ -1,4 +1,5 @@
 import { abilityProgress } from './ability-progress.js';
+import { grandArenaReferences } from './gac-lineups.js';
 
 const allyCodeKey = 'swgoh-tracker:ally-code';
 const storageKey = 'swgoh-tracker:squad-templates:v1';
@@ -11,6 +12,19 @@ const raidTiers = [
 
 function baseId(id) {
   return id.trim().split(':', 1)[0].toUpperCase();
+}
+
+const progression = unit => (unit.gear ?? 0) * 10 + Math.max(0, (unit.relic ?? 2) - 2) * 10 + (unit.stars ?? 0);
+
+export function rankRosterFits(results) {
+  return [...results].sort((a, b) => {
+    const measure = result => result.assignment.filter(Boolean).map(choice => progression(choice.unit));
+    const left = measure(a);
+    const right = measure(b);
+    return b.ready / b.slots.length - a.ready / a.slots.length ||
+      Math.min(...(right.length ? right : [0])) - Math.min(...(left.length ? left : [0])) ||
+      right.reduce((sum, value) => sum + value, 0) - left.reduce((sum, value) => sum + value, 0);
+  });
 }
 
 export function parseSlots(value, mode) {
@@ -67,10 +81,12 @@ export function evaluateTeam(template, roster, raidTier, unavailable = new Set()
   const used = new Set();
   const assignment = [];
   let best = { assignment: [], ready: -1, equipped: 0 };
-  function search(index, ready, equipped) {
+  let bestFit = -1;
+  function search(index, ready, equipped, fit) {
     if (index === slots.length) {
-      if (ready > best.ready || (ready === best.ready && equipped > best.equipped)) {
+      if (ready > best.ready || (ready === best.ready && fit > bestFit)) {
         best = { assignment: [...assignment], ready, equipped };
+        bestFit = fit;
       }
       return;
     }
@@ -78,15 +94,16 @@ export function evaluateTeam(template, roster, raidTier, unavailable = new Set()
       if (choice.gaps.length || used.has(choice.id)) continue;
       used.add(choice.id);
       assignment.push(choice);
-      search(index + 1, ready + 1, equipped + (choice.unit.mods ?? 0));
+      const mods = choice.unit.mods ?? 0;
+      search(index + 1, ready + 1, equipped + mods, fit + (template.reference ? progression(choice.unit) : mods));
       assignment.pop();
       used.delete(choice.id);
     }
     assignment.push(null);
-    search(index + 1, ready, equipped);
+    search(index + 1, ready, equipped, fit);
     assignment.pop();
   }
-  search(0, 0, 0);
+  search(0, 0, 0, 0);
   return { template, slots, gates, ...best };
 }
 
@@ -186,6 +203,8 @@ function startPlanner() {
   const status = element('team-status');
   const mode = element('team-mode');
   const view = element('planner-view');
+  const requestedMode = new URLSearchParams(location.search).get('mode');
+  if ([...view.options].some(option => option.value === requestedMode)) view.value = requestedMode;
   const tier = element('raid-tier');
   const slotsInput = element('team-slots');
   const gateUnit = element('gate-unit');
@@ -291,7 +310,8 @@ function startPlanner() {
 
   function setEditing(template) {
     editingId = template?.id ?? null;
-    element('template-title').textContent = editingId ? 'Edit squad template' : 'Add a squad template';
+    element('template-title').textContent = editingId ? 'Edit your team' : 'Build your own team';
+    if (editingId) element('template-editor').open = true;
     element('save-template').textContent = editingId ? 'Update template' : 'Save template';
     element('cancel-edit').hidden = !editingId;
     element('team-name').value = template?.name ?? '';
@@ -349,6 +369,9 @@ function startPlanner() {
     container.replaceChildren();
     plan.replaceChildren();
     farming.replaceChildren();
+    const references = element('roster-fits');
+    references.replaceChildren();
+    element('roster-fit-panel').hidden = true;
     if (!roster) {
       plan.textContent = 'Load a roster to evaluate your team templates.';
       return;
@@ -356,8 +379,35 @@ function startPlanner() {
     const results = templates.filter(template => template.mode === view.value)
       .map(template => evaluateTeam(template, roster, selectedTier, undefined, abilities))
       .sort((a, b) => b.ready / b.slots.length - a.ready / a.slots.length || b.equipped - a.equipped);
+    const examples = grandArenaReferences(view.value);
+    if (examples.length) {
+      element('roster-fit-panel').hidden = false;
+      const matches = rankRosterFits([...examples.map(template => evaluateTeam(template, roster)), ...results]);
+      const label = id => roster.get(id)?.name ?? characters.get(id)?.name ?? id;
+      for (const [index, match] of matches.slice(0, 6).entries()) {
+        const card = addText('article', '', references);
+        card.className = 'team-card';
+        addText('h3', match.template.name, card);
+        const ready = match.ready === match.slots.length;
+        addText('p', ready ? (index === 0 ? 'Best fit from these options' : 'Ready to try') :
+          `${match.ready} of ${match.slots.length} spots filled. Build toward this team.`, card);
+        if (match.template.why) addText('p', match.template.why, card);
+        const list = addText('ol', '', card);
+        match.slots.forEach(([preferred], slot) => {
+          const assigned = match.assignment[slot];
+          const target = label(preferred.id);
+          const prefix = slot === 0 ? 'Leader: ' : '';
+          addText('li', assigned
+            ? `${prefix}${label(assigned.id)}${assigned.id !== preferred.id ? ` instead of ${target}` : ''}`
+            : `${prefix}${target} — ${preferred.gaps.join(', ') || 'needed in another spot'}`, list);
+        });
+        addText('p', `Reference lineup: ${match.slots.map(([choice]) => label(choice.id)).join(', ')}`, card);
+        if (match.template.source) addText('a', 'Why these characters work together', card).href = match.template.source;
+      }
+    }
     if (!results.length) {
-      plan.textContent = 'Save a squad template for this game mode to get started.';
+      plan.textContent = examples.length ? 'Start with a team below, or save your own team to compare it.' :
+        'Save a team for this game mode to compare it with your roster.';
       return;
     }
     const { teams: selected, complete } = selectTeams(results, roster, selectedTier, abilities);

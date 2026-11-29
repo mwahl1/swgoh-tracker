@@ -103,7 +103,7 @@ function render() {
   el('raid-name').textContent = raid.name;
   el('raid-context').textContent = raid.archived
     ? 'Archived raid. Check launch availability in game.'
-    : 'Find the highest scoring tiers your squads can enter.';
+    : 'See which teams you can use and the hardest difficulty each team can enter.';
   el('include-era-label').hidden = !raid.eraGated;
   el('raid-mechanics').href = raid.mechanicsUrl;
   el('raid-guide').href = raid.guide;
@@ -111,18 +111,18 @@ function render() {
   el('raid-ceiling').textContent = number.format(result.ceiling);
   el('raid-evidence-count').textContent = result.attempts.filter(attempt => attempt.bestRun).length;
   el('raid-scope').textContent = [
-    'Ceiling for the listed squads. Tier caps and scores achieved by players are shown separately.',
-    raidTagsById ? 'Eligibility tags checked against Comlink game data.' : 'Using published squad templates. Live eligibility tags are unavailable.',
-    result.complete ? '' : 'The search reached its limit and shows the best plan it found.',
+    'These points assume full points on every listed attempt. Each character can be used once. Actual scores depend on how the battles go.',
+    raidTagsById ? '' : 'The examples use published entry rules. Check character eligibility in game.',
+    result.complete ? '' : 'This is the best plan found within the search limit.',
   ].filter(Boolean).join(' ');
   const attempts = el('raid-attempt-list');
   attempts.replaceChildren();
   for (const attempt of result.attempts) {
-    const item = text('li', `${attempt.name} · Tier ${attempt.highest.tier} · Cap ${number.format(attempt.highest.cap)} · ${attempt.lineup.map(id => characters.get(id)?.name ?? id).join(', ')} · `, attempts);
+    const item = text('li', `${attempt.name} · Difficulty ${attempt.highest.tier} · Up to ${number.format(attempt.highest.cap)} points · ${attempt.lineup.map(id => characters.get(id)?.name ?? id).join(', ')} · `, attempts);
     const modLink = text('a', 'Prepare squad mods', item);
     modLink.href = `/remod?${new URLSearchParams({ allyCode: player.allyCode, units: attempt.lineup.join(',') })}`;
   }
-  if (!result.attempts.length) text('li', 'No complete lineup meets the tier gates. Check the missing characters and upgrades below.', attempts);
+  if (!result.attempts.length) text('li', 'You can’t field a complete team from these examples yet. See who to unlock or upgrade below.', attempts);
   const upgrades = el('raid-upgrade-list');
   upgrades.replaceChildren();
   for (const suggestion of rankRaidUpgrades(player.roster, options, result).slice(0, 6)) {
@@ -140,22 +140,37 @@ function render() {
     card.className = 'build-profile raid-card';
     const [best, ...other] = group.variants;
     text('h3', group.name, card);
-    text('p', best.highest ? `Tier ${best.highest.tier} eligible · ${number.format(best.highest.cap)} cap`
-      : `${best.owned}/${best.lineup.length} owned · Tier 0 requirements below`, card).className = 'raid-tier';
+    text('p', best.highest ? `You can use this team at difficulty ${best.highest.tier} · Up to ${number.format(best.highest.cap)} points`
+      : `You own ${best.owned} of ${best.lineup.length}. See what you need to enter the easiest difficulty.`, card).className = 'raid-tier';
     text('p', group.notes, card);
     if (group.guide) {
       const guide = text('a', 'View documented run', card);
       guide.href = group.guide;
       guide.rel = 'noreferrer';
     }
-    if (best.next && best.highest) text('p', `Requirements shown are for Tier ${best.next.tier}.`, card).className = 'source-note';
+    text('h4', best.highest ? 'Best lineup for your roster' : 'Closest lineup for your roster', card);
+    if (best.next && best.highest) text('p', `The upgrades shown would let this lineup enter difficulty ${best.next.tier}.`, card).className = 'source-note';
     showLineup(card, best.lineup, best.gaps);
+    const reference = group.slots.map(slot => slot[0]);
+    if (new Set(reference).size === reference.length) {
+      const names = reference.map(id => characters.get(id)?.name ?? id);
+      text('p', `Example lineup: ${names.join(', ')}.`, card).className = 'source-note';
+      const substitutes = best.lineup.filter(id => !reference.includes(id));
+      if (substitutes.length) {
+        text('p', `Your lineup uses ${substitutes.map(id => characters.get(id)?.name ?? id).join(', ')} as substitutes.`, card);
+        const example = group.variants.find(variant => variant.lineup.every((id, index) => id === reference[index]));
+        if (example?.next && example.gaps.length) {
+          const needs = example.gaps.map(({ id, label }) => `${characters.get(id)?.name ?? id}: ${label}`);
+          text('p', `For the example lineup to enter difficulty ${example.next.tier}: ${needs.join('; ')}.`, card);
+        }
+      }
+    }
     showRun(card, best);
     if (other.length) {
       const details = document.createElement('details');
       text('summary', `Other lineups (${other.length})`, details);
       for (const variant of other) {
-        text('p', variant.highest ? `Tier ${variant.highest.tier} · ${number.format(variant.highest.cap)} cap` : 'Tier 0 requirements', details);
+        text('p', variant.highest ? `Difficulty ${variant.highest.tier} · Up to ${number.format(variant.highest.cap)} points` : 'What you need for the easiest difficulty', details);
         showLineup(details, variant.lineup, variant.gaps);
         showRun(details, variant);
       }

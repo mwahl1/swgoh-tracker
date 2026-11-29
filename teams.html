@@ -40,17 +40,17 @@
       </form>
     </header>
     <p id="team-status" role="status"></p>
-    <p><a id="dedicated-raid-tool" href="/raids">Compare raid lineups and score ceilings</a></p>
+    <p><a id="dedicated-raid-tool" href="/raids">Find raid teams and see their maximum points</a></p>
     <div class="planner-grid">
-      <section class="planner-panel" aria-labelledby="template-title">
-        <h2 id="template-title">Add a squad template</h2>
+      <details id="template-editor" class="planner-panel">
+        <summary id="template-title">Build your own team</summary>
         <div id="suggested-squads" hidden>
           <label for="game-suggestions">Start from an in-game squad suggestion</label>
           <div class="controls">
             <select id="game-suggestions"></select>
             <button id="use-suggestion" type="button">Use suggestion</button>
           </div>
-          <p class="source-note">These suggestions come from Comlink game definitions, including Journey Guide squads. Set the intended mode and progression gates before saving.</p>
+          <p class="source-note">Pick an example from the game, then choose where to use it and any upgrades you want to require.</p>
         </div>
         <form id="template-form">
           <label for="team-name">Squad name</label>
@@ -93,11 +93,11 @@
           <button type="button" id="cancel-edit" class="secondary-action" hidden>Cancel edit</button>
           <p id="template-status" role="status"></p>
         </form>
-      </section>
+      </details>
       <div>
         <section class="planner-panel" aria-labelledby="planner-title">
-          <h2 id="planner-title">Best available teams</h2>
-          <label for="planner-view">Show templates for</label>
+          <h2 id="planner-title">Find teams you can use</h2>
+          <label for="planner-view">Choose a game mode</label>
           <select id="planner-view">
             <option value="general">General</option>
             <option value="gac3">Grand Arena 3v3</option>
@@ -113,13 +113,18 @@
           </div>
           <p id="team-plan" role="status"></p>
           <p><a id="team-loadouts" href="/loadouts">Plan mod moves in Loadouts</a></p>
-          <h3>Farming priorities</h3>
-          <p class="source-note">Ranks projected star, gear, and relic investments by how many saved templates they complete. Saved ability requirements still apply.</p>
+          <h3>Who to upgrade next</h3>
+          <p class="source-note">See which character upgrades would complete the most saved teams.</p>
           <ol id="farming-priorities"></ol>
-          <p class="source-note">Readiness is the share of slots filled with distinct roster units that meet the selected progression and ability gates. The plan searches for the most ready squads without reusing units, then prefers the assignment with more equipped mods.</p>
+          <p class="source-note">A team is ready when you can fill every spot with a different character who meets the requirements you set.</p>
+        </section>
+        <section id="roster-fit-panel" class="planner-panel" hidden>
+          <h2>Teams that fit your roster</h2>
+          <p>We compare example lineups and your saved teams with the characters you own. Complete teams come first, then teams with stronger gear, relics, and stars. Gear and relics are character upgrades. Use the lineup as a starting point when you choose an opponent.</p>
+          <div id="roster-fits"></div>
         </section>
         <section class="planner-panel" aria-labelledby="results-title">
-          <h2 id="results-title">Saved templates</h2>
+          <h2 id="results-title">Your saved teams</h2>
           <div id="team-results"></div>
         </section>
       </div>
