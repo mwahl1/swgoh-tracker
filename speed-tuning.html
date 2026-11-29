@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squad Speed Tuning · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/speed-tuning.js"></script>
+  <style>
+    .tuning-panel { padding: 1rem; margin: 1rem 0; border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); }
+    .tuning-panel a, main > p a { color: var(--accent); }
+    .tuning-row { display: grid; grid-template-columns: minmax(10rem, 2fr) minmax(7rem, 1fr); gap: .75rem; margin: .5rem 0; }
+    .tuning-row input, .tuning-row select { display: block; width: 100%; box-sizing: border-box; }
+    .tuning-row select { background: var(--panel); color: inherit; font: inherit; border: 1px solid var(--line); border-radius: .35rem; padding: .65rem .8rem; margin-top: .35rem; }
+    .tuning-panel button[type="button"] { color: var(--accent); background: transparent; }
+    .tuning-panel label { margin-bottom: .35rem; }
+    .tuning-panel li { overflow-wrap: anywhere; margin-bottom: .4rem; }
+    @media (max-width: 32rem) { .tuning-row { grid-template-columns: 1fr; gap: .15rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Squad <span>Speed Tuning</span></h1></header>
+    <p><a id="back" href="/">Back to roster</a></p>
+    <p id="status" role="status">Loading equipped mods from Comlink…</p>
+    <form id="tuning-form" class="tuning-panel" hidden>
+      <h2>Desired speed order</h2>
+      <p class="source-note">List the characters from fastest to slowest. Enter each current in-game sheet Speed with the mods shown in the loaded snapshot.</p>
+      <div id="tuning-rows"></div>
+      <p class="controls">
+        <button id="add-character" type="button">Add character</button>
+        <button id="remove-character" type="button">Remove last character</button>
+      </p>
+      <label for="gap">Minimum Speed gap</label>
+      <input id="gap" type="number" value="1" min="1" max="1000" step="1" required>
+      <p class="source-note">Looks for one reciprocal swap of equipped mods in the same slot and set, with matching level 15 status. This keeps the set bonus constant. Calculations use sheet Speed and exclude combat effects.</p>
+      <button type="submit">Find swap</button>
+      <p id="input-status" role="status"></p>
+    </form>
+    <section id="tuning-results" class="tuning-panel" aria-labelledby="tuning-title" hidden>
+      <h2 id="tuning-title">Speed plan</h2>
+      <p id="tuning-summary" role="status"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Current and proposed sheet Speed">
+        <table>
+          <thead><tr><th scope="col">Desired order</th><th scope="col">Current Speed</th><th scope="col">Proposed Speed</th><th scope="col">Gap to next</th></tr></thead>
+          <tbody id="tuning-breakdown"></tbody>
+        </table>
+      </div>
+      <ul id="tuning-move"></ul>
+      <p class="source-note">The plan uses equipped mods observed in your roster. Use the mod IDs to identify the two mods and carry out the swap in game.</p>
+      <p><a id="manual-plan" href="/loadouts">Open Loadouts</a></p>
+    </section>
+  </main>
+</body>
+</html>

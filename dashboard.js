@@ -6,7 +6,39 @@ const form = element('lookup');
 const submit = form.querySelector('button');
 const filter = element('filter');
 const status = element('status');
+const exportButton = element('export-snapshot');
 let roster = [];
+let snapshot;
+let characters = new Map();
+
+const initialCode = new URLSearchParams(location.search).get('allyCode');
+const validCode = code => /^[1-9]{9}$/.test(code ?? '');
+try {
+  const savedCode = localStorage.getItem('swgoh-tracker:ally-code');
+  if (validCode(savedCode)) input.value = savedCode;
+} catch {}
+if (validCode(initialCode)) input.value = initialCode;
+
+function updateToolLinks(allyCode) {
+  for (const link of document.querySelectorAll('#tools a')) {
+    const url = new URL(link.href);
+    url.searchParams.set('allyCode', allyCode);
+    link.href = url;
+  }
+}
+
+updateToolLinks(input.value);
+
+exportButton.addEventListener('click', () => {
+  if (!snapshot) return;
+  const file = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `swgoh-${snapshot.allyCode}-${snapshot.fetchedAt.slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 function describeStat(stat) {
   if (stat?.statId == null || stat.value == null) return 'Unavailable';
@@ -47,13 +79,25 @@ function renderMods(cell, unit) {
 
 function renderRoster() {
   const search = filter.value.trim().toLowerCase();
-  const matches = roster.filter(unit => (unit.id ?? '').toLowerCase().includes(search));
+  const matches = roster.filter(unit => {
+    const id = unit.id ?? '';
+    return id.toLowerCase().includes(search) || characters.get(id.split(':')[0])?.toLowerCase().includes(search);
+  });
   element('matches').textContent = `${number.format(matches.length)} of ${number.format(roster.length)} units`;
   element('rows').replaceChildren(...matches.map(unit => {
     const row = document.createElement('tr');
     const cell = document.createElement('th');
     cell.scope = 'row';
-    cell.textContent = unit.id ?? 'Unavailable';
+    const baseId = unit.id?.split(':')[0];
+    const character = characters.get(baseId);
+    if (character && character !== baseId && snapshot) {
+      const link = document.createElement('a');
+      link.href = `/builds?${new URLSearchParams({ allyCode: snapshot.allyCode, unit: baseId })}`;
+      link.textContent = character;
+      cell.append(link);
+    } else {
+      cell.textContent = unit.id ?? 'Unavailable';
+    }
     row.append(cell);
     for (const value of [unit.level, unit.stars, unit.gear, unit.relic]) {
       row.insertCell().textContent = display(value);
@@ -69,12 +113,13 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submit.disabled) return;
   const allyCode = input.value.replace(/[\s-]/g, '');
-  if (!/^[1-9]{9}$/.test(allyCode)) {
+  if (!validCode(allyCode)) {
     status.textContent = 'Enter nine digits from 1 to 9.';
     input.focus();
     return;
   }
   submit.disabled = true;
+  snapshot = undefined;
   element('overview').hidden = true;
   status.textContent = 'Loading player from Comlink…';
   try {
@@ -93,9 +138,12 @@ form.addEventListener('submit', async event => {
     roster = player.roster ?? [];
     filter.value = '';
     element('roster').hidden = player.roster == null;
+    snapshot = player;
     renderRoster();
+    updateToolLinks(player.allyCode);
+    try { localStorage.setItem('swgoh-tracker:ally-code', player.allyCode); } catch {}
     element('overview').hidden = false;
-    status.textContent = `Loaded from Comlink at ${player.source} · ${new Date().toLocaleString()}`;
+    status.textContent = `Loaded from Comlink at ${player.source} · ${new Date(player.fetchedAt).toLocaleString()}`;
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -104,3 +152,10 @@ form.addEventListener('submit', async event => {
 });
 
 form.requestSubmit();
+
+fetch('/api/character-builds').then(async response => {
+  if (!response.ok) return;
+  const data = await response.json();
+  characters = new Map(data.characters.map(unit => [unit.id, unit.name]));
+  if (snapshot) renderRoster();
+}).catch(() => {});

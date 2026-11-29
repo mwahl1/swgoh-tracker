@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prioritized roster remod · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/remod.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="back" href="/">Player dashboard</a>
+        <h1>Roster <span>remod</span></h1>
+      </div>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" required>
+          <button>Load roster</button>
+        </div>
+      </form>
+    </header>
+    <p id="status" role="status">Loading roster and character builds from Comlink…</p>
+    <p class="source-note">Build a manual remod proposal from equipped mods and in-game recommendations. Earlier characters get first pick, and their proposed assignments stay reserved. The result depends on order and covers the observed equipped inventory.</p>
+    <form id="run" hidden>
+      <fieldset id="options" class="build-profile">
+        <legend>Character priority</legend>
+        <div class="controls">
+          <label><input type="radio" name="scope" id="automatic" value="automatic" checked> All eligible characters</label>
+          <label><input type="radio" name="scope" id="custom" value="custom"> Choose my order</label>
+        </div>
+        <p id="auto-order">Automatic order starts with higher relic and gear tiers, then stars, level and name.</p>
+        <div id="custom-order" hidden>
+          <div class="controls">
+            <label>Available characters <select id="candidates"></select></label>
+            <button type="button" id="add">Add character</button>
+          </div>
+          <ol id="priority-list" aria-label="Custom character priority"></ol>
+          <p id="priority-count" role="status"></p>
+        </div>
+        <label><input type="checkbox" id="reuse-displaced"> Reuse unused mods from earlier characters</label>
+        <p class="source-note">By default, unused original mods on earlier characters leave the pool. Reusing them can fill more slots and may require temporarily unequipping mods to follow the proposal in game.</p>
+        <button id="generate">Generate remod proposal</button>
+      </fieldset>
+    </form>
+    <p id="progress-label" role="status"></p>
+    <progress id="progress" aria-label="Characters evaluated" hidden></progress>
+    <section id="results" hidden aria-labelledby="result-title">
+      <h2 id="result-title">Proposed assignments</h2>
+      <p id="summary"></p>
+      <div class="controls">
+        <button type="button" id="export">Export proposal JSON</button>
+        <a id="manual-plan" href="/loadouts">Open manual loadout planner</a>
+      </div>
+      <div id="assignments"></div>
+      <details class="build-profile">
+        <summary id="vacancy-title">Donor vacancies</summary>
+        <p>These slots become empty if you move the proposed mods and leave other assignments as they were.</p>
+        <ul id="vacancies"></ul>
+      </details>
+      <details class="build-profile">
+        <summary id="displaced-title">Displaced mods</summary>
+        <p>These original mods leave finalized characters and have no proposed owner.</p>
+        <ul id="displaced"></ul>
+      </details>
+      <details class="build-profile">
+        <summary id="skipped-title">Skipped characters</summary>
+        <ul id="skipped"></ul>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

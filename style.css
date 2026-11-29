@@ -19,8 +19,8 @@ h2 { margin: 0; }
 p, label, dt { color: var(--muted); }
 label { display: block; font-size: .9rem; }
 .controls { display: flex; flex-wrap: wrap; gap: .5rem; }
-input, button { font: inherit; border-radius: .35rem; padding: .65rem .8rem; margin-top: .35rem; }
-input { background: var(--panel); color: inherit; border: 1px solid var(--line); max-width: 100%; box-sizing: border-box; }
+input, button, select { font: inherit; border-radius: .35rem; padding: .65rem .8rem; margin-top: .35rem; }
+input, select { background: var(--panel); color: inherit; border: 1px solid var(--line); max-width: 100%; box-sizing: border-box; }
 #ally-code { width: 11rem; }
 button { color: #0e141e; background: var(--accent); border: 1px solid var(--accent); font-weight: 650; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
@@ -41,3 +41,9 @@ summary { color: var(--accent); cursor: pointer; }
 .mod-list { display: grid; gap: .5rem; padding: 0; margin: .75rem 0 0; list-style: none; text-align: left; white-space: normal; }
 .mod-list li { background: var(--panel); border-radius: .35rem; padding: .65rem; min-width: 15rem; }
 .mod-list li div { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+a { color: var(--accent); }
+.tool-navigation { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.tool-navigation a { border: 1px solid var(--line); border-radius: .35rem; padding: .55rem .75rem; text-decoration: none; }
+.tool-navigation a:hover { background: var(--panel); }
+.build-profile { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: .4rem; background: var(--panel); }
+.build-profile li { margin: .35rem 0; }

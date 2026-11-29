@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mod Report · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/mod-report.js"></script>
+  <style>
+    a { color: var(--accent); }
+    select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; padding: .65rem; margin-top: .35rem; }
+    .report-header p { margin: 0 0 .6rem; }
+    .report-section { margin-top: 2rem; }
+    .report-controls { margin-top: 1rem; gap: .75rem 1.25rem; }
+    .report-controls input { width: 14rem; }
+    .report-method { margin: 1.5rem 0; max-width: 75ch; padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+    .report-method p { line-height: 1.55; }
+    .report-method p:last-child { margin-bottom: 0; }
+    .report-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-top: .75rem; }
+    .report-pagination button:disabled { cursor: default; }
+    .stat-list { text-align: left; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="report-header">
+      <div>
+        <p><a id="dashboard-link" href="/">SWGOH Tracker</a></p>
+        <h1>Mod <span>Report</span></h1>
+      </div>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Load player</button>
+        </div>
+      </form>
+    </header>
+    <p id="status" role="status"></p>
+    <p class="source-note">This report covers equipped mods from the Comlink player snapshot. Rankings compare secondary stats within that account’s visible inventory.</p>
+    <section id="report" hidden aria-labelledby="player">
+      <h2 id="player"></h2>
+      <dl class="metrics">
+        <div><dt>Equipped mods visible</dt><dd id="mod-count"></dd></div>
+        <div><dt>Units with mods visible</dt><dd id="owner-count"></dd></div>
+        <div><dt>Mods with speed secondaries</dt><dd id="speed-count"></dd></div>
+        <div><dt>Highest secondary speed</dt><dd id="max-speed"></dd></div>
+      </dl>
+      <details class="report-method">
+        <summary>How rankings work</summary>
+        <p>Each recognized secondary earns 0–100 percentile points against values of the same stat ID in this snapshot. The formula is 100 × (lower values + half the tied values) ÷ observations. A lone observation earns 50. Offense and defense add the points for their respective secondaries. Overall adds points across all recognized secondaries, including speed, potency, and tenacity. A category with no recognized secondaries has no score.</p>
+        <p>Primaries, sets, and character roles are separate considerations. Scores reflect the current levels and tiers in the snapshot. A lower score can still suit a specific build. Speed per roll is the reported secondary speed bonus divided by the reported rolls.</p>
+        <p><a href="https://github.com/swgoh-utils/swgoh-comlink/wiki/Player-Data">Comlink stat definitions</a> · <a href="https://github.com/Crinolo/swgoh-stat-calc#value-control">SWGOH Stat Calculator scaling</a></p>
+      </details>
+      <section class="report-section" aria-labelledby="rankings">
+        <h2 id="rankings">Rank equipped mods</h2>
+        <div class="controls report-controls">
+          <label for="owner">Filter by unit or mod definition ID<br><input id="owner" type="search"></label>
+          <label for="sort">Sort by<br><select id="sort">
+            <option value="speed">Speed secondary</option>
+            <option value="overall">Overall points</option>
+            <option value="offense">Offense points</option>
+            <option value="defense">Defense points</option>
+            <option value="speedPerRoll">Speed per reported roll</option>
+          </select></label>
+          <label for="level">Levels<br><select id="level">
+            <option value="">All known and unknown levels</option>
+            <option value="under">Below level 15</option>
+            <option value="max">Level 15</option>
+          </select></label>
+          <label for="slot">Slot<br><select id="slot"><option value="">All slots</option></select></label>
+          <label for="set">Set<br><select id="set"><option value="">All sets</option></select></label>
+        </div>
+        <p class="source-note" id="catalog-status" hidden></p>
+        <p id="matches" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Ranked equipped mods">
+          <table>
+            <thead><tr>
+              <th scope="col">Equipped on</th><th scope="col">Slot and set</th><th scope="col">Level</th>
+              <th scope="col">Secondary speed</th><th scope="col">Offense points</th>
+              <th scope="col">Defense points</th><th scope="col">Overall points</th><th scope="col">Stat breakdown</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="report-pagination">
+          <button id="previous" type="button">Previous</button>
+          <button id="next" type="button">Next</button>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

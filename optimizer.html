@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find better mods · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/optimizer.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Find <span>better mods</span></h1><a id="back" href="/">Player dashboard</a></header>
+    <p class="source-note">Search equipped mods for a character's in-game build. The planner favors completed recommended sets, then matching primaries, recommended secondary stat presence, and keeping current mods. It scores build fit without predicting final character stats or battle outcomes.</p>
+    <p id="status" role="status">Loading player and build data from Comlink…</p>
+    <form id="optimizer" hidden>
+      <div class="controls">
+        <label>Character <select id="target"></select></label>
+        <label><input type="checkbox" id="protect"> Keep mods on other characters</label>
+        <button>Generate plan</button>
+      </div>
+    </form>
+    <section id="plan" class="build-profile" hidden aria-labelledby="plan-title">
+      <h2 id="plan-title">Proposed loadout</h2>
+      <p id="summary" role="status"></p>
+      <div class="table-scroll" role="region" aria-label="Proposed mod assignments" tabindex="0">
+        <table><thead><tr><th scope="col">Slot</th><th scope="col">Current mod</th><th scope="col">Proposed mod</th><th scope="col">Current owner of proposed mod</th></tr></thead><tbody id="moves"></tbody></table>
+      </div>
+      <p id="donors"></p>
+      <a id="manual-plan" href="/loadouts">Open the manual loadout planner</a>
+    </section>
+  </main>
+</body>
+</html>

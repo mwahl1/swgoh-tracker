@@ -19,11 +19,27 @@
         </div>
       </form>
     </header>
+    <nav id="tools" class="tool-navigation" aria-label="Tracker tools">
+      <a href="/builds">Character builds</a>
+      <a href="/mod-report">Mod report card</a>
+      <a href="/optimizer">Find better mods</a>
+      <a href="/remod">Roster remod</a>
+      <a href="/loadouts">Loadout planner</a>
+      <a href="/teams">Teams and raid readiness</a>
+      <a href="/speed-tuning">Speed tuning</a>
+      <a href="/audit">Account audit</a>
+      <a href="/upgrades">Mod upgrade advisor</a>
+    </nav>
     <p id="status" role="status">Enter your ally code to load your roster from Comlink.</p>
     <p class="source-note">Comlink returns a player snapshot on each lookup. Mod details cover equipped mods only. Unit and mod identifiers, tier IDs, and stat values are shown as returned by Comlink.</p>
     <section id="overview" hidden aria-labelledby="player">
-      <h2 id="player"></h2>
-      <p id="profile"></p>
+      <div class="roster-header">
+        <div>
+          <h2 id="player"></h2>
+          <p id="profile"></p>
+        </div>
+        <button id="export-snapshot" type="button">Export player snapshot</button>
+      </div>
       <dl class="metrics">
         <div><dt>Roster units</dt><dd id="units"></dd></div>
         <div><dt>Equipped mods</dt><dd id="mods"></dd></div>
@@ -32,12 +48,12 @@
       <section id="roster" aria-labelledby="roster-heading">
         <div class="roster-header">
           <h2 id="roster-heading">Roster</h2>
-          <label>Filter by unit ID <input id="filter" type="search"></label>
+          <label>Filter by name or unit ID <input id="filter" type="search"></label>
         </div>
         <p id="matches" role="status"></p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Roster table">
           <table>
-            <thead><tr><th scope="col">Unit ID</th><th scope="col">Level</th><th scope="col">Stars</th><th scope="col">Gear tier</th><th scope="col">Relic tier ID</th><th scope="col">Equipped mods</th></tr></thead>
+            <thead><tr><th scope="col">Unit</th><th scope="col">Level</th><th scope="col">Stars</th><th scope="col">Gear tier</th><th scope="col">Relic tier ID</th><th scope="col">Equipped mods</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>

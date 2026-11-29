@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mod upgrade advisor · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/upgrades.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Mod <span>upgrade advisor</span></h1><a id="back" href="/">Player dashboard</a></header>
+    <p class="source-note">Review equipped mods below level 15. The shortlist prioritizes mods whose set and primary already fit their owner's in-game build, then mods with more recommended secondaries. Leveling improves the primary, with a possible new or increased secondary at levels 3, 6, 9, and 12. <a href="https://forums.ea.com/category/star-wars-galaxy-of-heroes-en/discussions/swgoh-strategy-and-tips-en">EA mod leveling reference</a></p>
+    <p class="source-note">Reported level costs come from Comlink. Check the total in game before spending. This view covers leveling. Slice, calibration, and sale advice require additional mechanics and inventory data.</p>
+    <p id="status" role="status">Loading upgrade candidates from Comlink…</p>
+    <section id="advisor" hidden aria-labelledby="advisor-heading">
+      <h2 id="advisor-heading">Equipped mod candidates</h2>
+      <div class="controls">
+        <label>Filter by character <input id="owner" type="search"></label>
+        <label><input id="fit-only" type="checkbox" checked> Require a recommended set and primary</label>
+      </div>
+      <p id="matches" role="status"></p>
+      <div class="table-scroll" role="region" aria-label="Upgrade candidates" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Character</th><th scope="col">Mod</th><th scope="col">Level</th><th scope="col">Build fit</th><th scope="col">Next secondary milestone</th><th scope="col">Reported level cost</th></tr></thead>
+          <tbody id="candidates"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

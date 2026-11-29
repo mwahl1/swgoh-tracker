@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account Audit · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/audit.js"></script>
+  <style>
+    .audit-controls { align-items: end; gap: .75rem 1.25rem; margin: 1rem 0; }
+    .audit-controls select { display: block; font: inherit; padding: .62rem; margin-top: .35rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    #speed-threshold { width: 8rem; display: block; }
+    #audit-rows th { font-family: inherit; }
+    .audit-help { text-align: left; white-space: normal; min-width: 12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p><a id="back" href="/">SWGOH Tracker</a></p>
+        <h1>Account <span>Audit</span></h1>
+      </div>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Load player</button>
+        </div>
+      </form>
+    </header>
+    <nav class="tool-navigation" aria-label="Audit tools">
+      <a id="mod-report" href="/mod-report">Mod report</a>
+      <a id="optimizer" href="/optimizer">Find better mods</a>
+      <a id="loadouts" href="/loadouts">Loadout planner</a>
+    </nav>
+    <p id="status" role="status"></p>
+    <section id="audit" hidden aria-labelledby="player">
+      <h2 id="player"></h2>
+      <dl class="metrics">
+        <div><dt>Characters checked</dt><dd id="checked"></dd></div>
+        <div><dt>Characters with open slots</dt><dd id="open"></dd></div>
+        <div><dt>Mods below level 15</dt><dd id="under"></dd></div>
+        <div><dt>Characters with incomplete sets</dt><dd id="sets"></dd></div>
+      </dl>
+      <p class="source-note" id="coverage"></p>
+      <h2 id="results-title">Progression checks</h2>
+      <div class="controls audit-controls">
+        <label for="character">Character <input id="character" type="search" placeholder="Search by name or ID"></label>
+        <label for="check">Show
+          <select id="check">
+            <option value="any">Any flagged character</option>
+            <option value="all">All checked characters</option>
+            <option value="openSlots">Open slots</option>
+            <option value="underLevel">Mods below level 15</option>
+            <option value="unpaired">Incomplete sets</option>
+            <option value="lowSpeed">Below speed target</option>
+            <option value="unknown">Missing check data</option>
+          </select>
+        </label>
+        <label for="speed-threshold">Secondary speed target
+          <input id="speed-threshold" type="number" min="0" step="1" value="0">
+        </label>
+      </div>
+      <details class="build-profile">
+        <summary>How the checks work</summary>
+        <p>We check obtainable characters at level 50 or higher. Priority goes to confirmed open slots, then mods below level 15, then pieces that do not complete a set, then characters below your secondary-speed target. Ties use gear tier and name.</p>
+        <p>Set checks count pieces and can flag deliberate off-set builds. Below-max mods can be intentional. The speed target is optional and applies the same threshold to every character. It sums reported speed secondaries only. Primaries, set bonuses, and role-specific needs are outside that calculation.</p>
+        <p>Unknown mod data stays visible. These checks cover equipped mods from Comlink and do not estimate upgrade costs or outcomes.</p>
+      </details>
+      <p id="matches" role="status"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Account audit checks">
+        <table aria-labelledby="results-title">
+          <thead><tr>
+            <th scope="col">Character</th><th scope="col">Gear tier</th><th scope="col">Open slots</th>
+            <th scope="col">Mods below 15</th><th scope="col">Unpaired set pieces</th>
+            <th scope="col">Secondary speed</th><th scope="col" class="audit-help">Suggested review</th>
+          </tr></thead>
+          <tbody id="audit-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

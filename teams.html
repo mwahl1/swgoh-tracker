@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Planner · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/teams.js"></script>
+  <style>
+    .planner-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr); gap: 1rem; margin-top: 1.5rem; align-items: start; }
+    .planner-panel { padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); }
+    .planner-panel a { color: var(--accent); }
+    .planner-panel + .planner-panel { margin-top: 1rem; }
+    .planner-panel label { margin-top: .75rem; }
+    .planner-panel select, .planner-panel textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; padding: .55rem; margin-top: .35rem; }
+    .planner-panel textarea { resize: vertical; }
+    .planner-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .planner-fields input { width: 100%; }
+    .team-card { border-top: 1px solid var(--line); padding-top: .75rem; margin-top: 1rem; }
+    .team-card h3 { margin: 0; }
+    .team-card li { overflow-wrap: anywhere; margin-bottom: .3rem; }
+    .team-card button { background: transparent; color: var(--accent); font-size: .85rem; }
+    #planner-view { max-width: 18rem; }
+    @media (max-width: 50rem) { .planner-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Team <span>Planner</span></h1>
+      <form id="lookup">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" value="578459869" required>
+          <button>Load roster</button>
+        </div>
+      </form>
+    </header>
+    <p id="team-status" role="status"></p>
+    <div class="planner-grid">
+      <section class="planner-panel" aria-labelledby="template-title">
+        <h2 id="template-title">Add a squad template</h2>
+        <div id="suggested-squads" hidden>
+          <label for="game-suggestions">Start from an in-game squad suggestion</label>
+          <div class="controls">
+            <select id="game-suggestions"></select>
+            <button id="use-suggestion" type="button">Use suggestion</button>
+          </div>
+          <p class="source-note">These suggestions come from Comlink game definitions, including Journey Guide squads. Set the intended mode and progression gates before saving.</p>
+        </div>
+        <form id="template-form">
+          <label for="team-name">Squad name</label>
+          <input id="team-name" maxlength="80" required>
+          <label for="team-mode">Game mode</label>
+          <select id="team-mode">
+            <option value="general">General</option>
+            <option value="gac3">Grand Arena 3v3</option>
+            <option value="gac5">Grand Arena 5v5</option>
+            <option value="tw">Territory War</option>
+            <option value="tb">Territory Battle</option>
+            <option value="raid">Droid Destruction raid</option>
+          </select>
+          <label for="team-slots">Unit IDs, one per line</label>
+          <p class="source-note" id="slot-hint">Use the base IDs from your roster. Separate slot alternatives with <code>|</code>. The first ID is the preferred unit.</p>
+          <textarea id="team-slots" rows="5" maxlength="1500" aria-describedby="slot-hint" required></textarea>
+          <details>
+            <summary>Find a unit ID</summary>
+            <label for="unit-search">Search your roster</label>
+            <input id="unit-search" type="search" autocomplete="off">
+            <ul id="unit-results"></ul>
+          </details>
+          <div class="planner-fields">
+            <label>Min. stars <input id="team-stars" type="number" min="1" max="7" value="1" required></label>
+            <label>Min. gear <input id="team-gear" type="number" min="1" max="13" value="1" required></label>
+            <label>Min. relic <input id="team-relic" type="number" min="0" max="10" value="0" required></label>
+          </div>
+          <label id="raid-confirm" hidden><input id="raid-eligible" type="checkbox"> I checked that all listed units have the Droid Destruction raid tag in game. <a href="https://forums.ea.com/blog/swgoh-game-info-hub-en/community-update---droid-destruction/13752337">Eligibility announcement</a></label>
+          <button type="submit">Save template</button>
+          <p id="template-status" role="status"></p>
+        </form>
+      </section>
+      <div>
+        <section class="planner-panel" aria-labelledby="planner-title">
+          <h2 id="planner-title">Best available teams</h2>
+          <label for="planner-view">Show templates for</label>
+          <select id="planner-view">
+            <option value="general">General</option>
+            <option value="gac3">Grand Arena 3v3</option>
+            <option value="gac5">Grand Arena 5v5</option>
+            <option value="tw">Territory War</option>
+            <option value="tb">Territory Battle</option>
+            <option value="raid">Droid Destruction raid</option>
+          </select>
+          <div id="raid-details" hidden>
+            <label for="raid-tier">Droid Destruction tier</label>
+            <select id="raid-tier"></select>
+            <p class="source-note">The score ceiling assumes full points on every selected attempt. Raid unit eligibility is confirmed when you save a template. <a href="https://forums.ea.com/blog/swgoh-game-info-hub-en/limited-time-additive-drops/13785785">Four-star entry rule</a> · <a href="https://forums.ea.com/blog/swgoh-game-info-hub-en/community-update---droid-destruction/13752337">Tier gates and points</a></p>
+          </div>
+          <p id="team-plan" role="status"></p>
+          <p><a id="team-loadouts" href="/loadouts">Plan mod moves in Loadouts</a></p>
+          <h3>Farming priorities</h3>
+          <p class="source-note">Ranks single-character investments by how many saved templates they complete. Ability requirements, acquisition costs and battle performance are outside this estimate.</p>
+          <ol id="farming-priorities"></ol>
+          <p class="source-note">Readiness is the share of slots filled with distinct roster units that meet the selected progression gates. The plan searches for the most ready squads without reusing units, then prefers the assignment with more equipped mods. Ability upgrades, mod quality and battle performance need separate evidence.</p>
+        </section>
+        <section class="planner-panel" aria-labelledby="results-title">
+          <h2 id="results-title">Saved templates</h2>
+          <div id="team-results"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loadout Planner | SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/loadouts.css">
+  <script type="module" src="/loadouts.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="back" href="/">Player dashboard</a>
+        <h1>Loadout <span>planner</span></h1>
+      </div>
+      <form id="load-player">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" required>
+          <button>Load snapshot</button>
+        </div>
+      </form>
+    </header>
+    <p id="status" role="status"></p>
+    <p class="source-note">Build a checklist from your equipped mods. The planner previews changes locally. Apply or reverse them in game.</p>
+    <div id="workspace" class="loadout-layout" hidden>
+      <section class="loadout-panel" aria-labelledby="choose-title">
+        <h2 id="choose-title">Plan a move</h2>
+        <form id="move">
+          <div class="loadout-select-grid">
+            <div>
+              <label for="donor">Donor</label>
+              <select id="donor" required></select>
+              <label class="loadout-lock"><input id="donor-lock" type="checkbox"> Lock donor</label>
+            </div>
+            <div>
+              <label for="target">Recipient</label>
+              <select id="target" required></select>
+              <label class="loadout-lock"><input id="target-lock" type="checkbox"> Lock recipient</label>
+            </div>
+          </div>
+          <label for="slot">Donor mod</label>
+          <select id="slot" required></select>
+          <p id="preview" class="loadout-preview" aria-live="polite"></p>
+          <button id="add-move">Add to plan</button>
+        </form>
+        <div class="loadout-select-grid loadout-comparison">
+          <div><h3>Donor slots</h3><ul id="donor-slots"></ul></div>
+          <div><h3>Recipient slots</h3><ul id="target-slots"></ul></div>
+        </div>
+      </section>
+      <section class="loadout-panel" aria-labelledby="checklist-title">
+        <h2 id="checklist-title">Move checklist</h2>
+        <p id="move-count"></p>
+        <ol id="checklist" class="loadout-steps"></ol>
+        <div class="controls">
+          <button type="button" id="undo" class="secondary-action">Undo last move</button>
+          <button type="button" id="reset" class="secondary-action">Reset preview</button>
+        </div>
+        <details id="restore">
+          <summary>Restore original loadout</summary>
+          <p>Use this reverse checklist if you applied all planned changes in game.</p>
+          <ol id="restore-steps" class="loadout-steps"></ol>
+        </details>
+        <form id="save-plan" class="loadout-save">
+          <label for="plan-name">Plan name</label>
+          <div class="controls">
+            <input id="plan-name" maxlength="80" required>
+            <button id="save">Save plan</button>
+            <button type="button" id="export" class="secondary-action">Export JSON</button>
+          </div>
+        </form>
+        <div class="loadout-saved">
+          <label for="saved">Saved plans on this device</label>
+          <select id="saved"></select>
+          <div class="controls">
+            <button type="button" id="open-saved" class="secondary-action">Open plan</button>
+            <button type="button" id="export-saved" class="secondary-action">Export saved</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

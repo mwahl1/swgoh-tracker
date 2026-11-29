@@ -1,12 +1,36 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createModCatalog } from './comlink-mod-definitions.js';
+import { createCharacterBuildCatalog } from './comlink-character-builds.js';
 
 const comlink = process.env.COMLINK_URL || 'http://localhost:3200';
+const getModCatalog = createModCatalog(comlink);
+const getCharacterBuilds = createCharacterBuildCatalog(comlink);
 const port = Number(process.env.PORT || 3300);
 const assets = {
   '/': ['index.html', 'text/html'],
   '/dashboard.js': ['dashboard.js', 'text/javascript'],
   '/style.css': ['style.css', 'text/css'],
+  '/mod-report': ['mod-report.html', 'text/html'],
+  '/mod-report.js': ['mod-report.js', 'text/javascript'],
+  '/loadouts': ['loadouts.html', 'text/html'],
+  '/loadouts.js': ['loadouts.js', 'text/javascript'],
+  '/loadouts.css': ['loadouts.css', 'text/css'],
+  '/teams': ['teams.html', 'text/html'],
+  '/teams.js': ['teams.js', 'text/javascript'],
+  '/builds': ['builds.html', 'text/html'],
+  '/builds.js': ['builds.js', 'text/javascript'],
+  '/optimizer': ['optimizer.html', 'text/html'],
+  '/optimizer.js': ['optimizer.js', 'text/javascript'],
+  '/optimize.js': ['optimize.js', 'text/javascript'],
+  '/audit': ['audit.html', 'text/html'],
+  '/audit.js': ['audit.js', 'text/javascript'],
+  '/upgrades': ['upgrades.html', 'text/html'],
+  '/upgrades.js': ['upgrades.js', 'text/javascript'],
+  '/speed-tuning': ['speed-tuning.html', 'text/html'],
+  '/speed-tuning.js': ['speed-tuning.js', 'text/javascript'],
+  '/remod': ['remod.html', 'text/html'],
+  '/remod.js': ['remod.js', 'text/javascript'],
 };
 
 function modStat(entry) {
@@ -22,6 +46,24 @@ function reply(response, status, data) {
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method !== 'GET') return reply(response, 405, { error: 'Method not allowed.' });
+
+  if (url.pathname === '/api/mod-definitions') {
+    try {
+      return reply(response, 200, await getModCatalog());
+    } catch (error) {
+      console.error('Comlink mod definitions lookup failed:', error.message);
+      return reply(response, 502, { error: 'Mod definitions are unavailable from Comlink. Try again shortly.' });
+    }
+  }
+
+  if (url.pathname === '/api/character-builds') {
+    try {
+      return reply(response, 200, await getCharacterBuilds());
+    } catch (error) {
+      console.error('Comlink character builds lookup failed:', error.message);
+      return reply(response, 502, { error: 'Character builds are unavailable from Comlink. Try again shortly.' });
+    }
+  }
 
   if (url.pathname === '/api/player') {
     const allyCode = url.searchParams.get('allyCode') || '';
@@ -45,9 +87,11 @@ createServer(async (request, response) => {
         relic: unit.relic?.currentTier,
         mods: Array.isArray(unit.equippedStatMod) ? unit.equippedStatMod.length : null,
         equippedMods: Array.isArray(unit.equippedStatMod) ? unit.equippedStatMod.map(mod => ({
+          id: mod.id,
           definitionId: mod.definitionId,
           level: mod.level,
           tier: mod.tier,
+          levelCost: mod.levelCost ? { currency: mod.levelCost.currency, quantity: mod.levelCost.quantity } : null,
           primary: modStat(mod.primaryStat),
           secondaries: Array.isArray(mod.secondaryStat) ? mod.secondaryStat.map(modStat) : null,
         })) : null,
@@ -58,6 +102,9 @@ createServer(async (request, response) => {
       return reply(response, 200, {
         name: player.name, guild: player.guildName, level: player.level,
         allyCode, roster, mods, source: new URL(comlink).origin,
+        schemaVersion: 1,
+        inventoryScope: 'equipped-only',
+        fetchedAt: new Date().toISOString(),
         datacrons: Array.isArray(player.datacron) ? player.datacron.length : null,
       });
     } catch (error) {

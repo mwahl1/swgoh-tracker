@@ -1,0 +1,24 @@
+#back { color: var(--accent); display: inline-block; margin-bottom: .6rem; }
+.loadout-layout:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+.loadout-panel { min-width: 0; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); padding: clamp(1rem, 3vw, 1.5rem); }
+.loadout-panel h2 { margin-bottom: 1rem; }
+.loadout-panel h3 { font-size: .88rem; margin-bottom: .65rem; }
+.loadout-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.loadout-panel select { display: block; width: 100%; font: inherit; padding: .65rem; color: inherit; background: #0e141e; border: 1px solid var(--line); border-radius: .35rem; margin: .35rem 0 .5rem; }
+.loadout-lock { margin-bottom: 1rem; }
+.loadout-lock input { margin: 0 .25rem 0 0; accent-color: var(--accent); }
+.loadout-preview { min-height: 2.75em; }
+.loadout-comparison { margin-top: 1.1rem; border-top: 1px solid var(--line); }
+.loadout-comparison ul { display: grid; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.loadout-comparison li { overflow-wrap: anywhere; font-size: .8rem; background: #0e141e; border-radius: .3rem; padding: .55rem; }
+.loadout-steps { padding-left: 1.25rem; overflow-wrap: anywhere; }
+.loadout-steps li { margin-bottom: .5rem; }
+.loadout-save, .loadout-saved, #restore { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.secondary-action { color: var(--accent); background: transparent; border-color: var(--line); }
+.loadout-panel button:disabled { cursor: default; }
+@media (max-width: 58rem) {
+  .loadout-layout:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 28rem) {
+  .loadout-select-grid { grid-template-columns: minmax(0, 1fr); }
+}

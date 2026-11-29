@@ -2,5 +2,5 @@
   "name": "swgoh-tracker",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js" }
+  "scripts": { "start": "node server.js", "test": "node --test" }
 }
