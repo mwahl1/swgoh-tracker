@@ -9,6 +9,7 @@ Each phase should ship a working flow with a clear data source, useful results w
 - An equipped mod report with within-account percentile scoring.
 - Single-character equipped-mod optimization using in-game guidance with current and proposed fit scores and donor impact.
 - Priority-ordered roster remod with unique assignment, donor vacancies and proposal export.
+- Validated local import of user-owned unequipped mods, plus character locks and ordered apply and restore checklists for roster remod.
 - A saved loadout planner with manual move and restore checklists.
 - User-defined team readiness and non-overlap planning with raid eligibility gates.
 - Single-character farming priorities based on saved team readiness, single-swap squad Speed tuning, equipped-mod audit and a leveling shortlist.

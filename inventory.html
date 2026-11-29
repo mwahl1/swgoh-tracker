@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mod inventory · SWGOH Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/inventory.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="back" href="/">Player dashboard</a>
+        <h1>Mod <span>inventory</span></h1>
+      </div>
+      <form id="load">
+        <label for="ally-code">Ally code</label>
+        <div class="controls">
+          <input id="ally-code" inputmode="numeric" autocomplete="off" required>
+          <button>Load live snapshot</button>
+        </div>
+      </form>
+    </header>
+
+    <nav class="tool-navigation" aria-label="Inventory tools">
+      <a id="open-remod" href="/remod">Roster remod</a>
+      <a id="open-optimizer" href="/optimizer">Find better mods</a>
+    </nav>
+
+    <p class="source-note">Use a live Comlink snapshot or reopen an exported player snapshot. Import a separate JSON file to add unequipped mods. The resulting inventory stays in this browser.</p>
+    <p id="status" role="status"></p>
+
+    <section id="summary" hidden aria-labelledby="player">
+      <h2 id="player"></h2>
+      <dl class="metrics">
+        <div><dt>Equipped in snapshot</dt><dd id="equipped"></dd></div>
+        <div><dt>Imported unequipped</dt><dd id="unequipped"></dd></div>
+        <div><dt>Roster units</dt><dd id="units"></dd></div>
+      </dl>
+      <p id="profile-source" class="source-note"></p>
+      <p id="import-source" class="source-note"></p>
+      <div class="controls">
+        <button id="export" type="button">Export inventory</button>
+        <button id="remove-supplement" type="button" class="secondary-action" hidden>Remove imported mods</button>
+      </div>
+    </section>
+
+    <section class="build-profile" aria-labelledby="import-heading">
+      <h2 id="import-heading">Import files</h2>
+      <form id="import-player">
+        <label for="player-file">Tracker player snapshot or merged inventory</label>
+        <div class="controls">
+          <input id="player-file" type="file" accept="application/json,.json" required>
+          <button>Open snapshot</button>
+        </div>
+      </form>
+      <form id="import-supplement">
+        <label for="supplement-file">Unequipped-mod supplement for the loaded account</label>
+        <div class="controls">
+          <input id="supplement-file" type="file" accept="application/json,.json" required disabled>
+          <button id="import-supplement-button" disabled>Import unequipped mods</button>
+        </div>
+      </form>
+
+      <details>
+        <summary>Unequipped JSON format</summary>
+        <p>Use this structure with your ally code, the export's capture time, and the actual mod instance IDs, definitions, and stats. Stat values use Comlink's raw integer strings. Use an empty secondary array for a mod with no revealed secondaries.</p>
+        <pre class="table-scroll"><code id="sample"></code></pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

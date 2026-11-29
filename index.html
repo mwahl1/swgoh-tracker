@@ -10,7 +10,10 @@
 <body>
   <main>
     <header>
-      <h1>SWGOH <span>Tracker</span></h1>
+      <div class="hero-copy">
+        <h1>SWGOH <span>Tracker</span></h1>
+        <p>Inspect your roster, build squads, and plan mod moves.</p>
+      </div>
       <form id="lookup">
         <label for="ally-code">Ally code</label>
         <div class="controls">
@@ -20,18 +23,18 @@
       </form>
     </header>
     <nav id="tools" class="tool-navigation" aria-label="Tracker tools">
-      <a href="/builds">Character builds</a>
-      <a href="/mod-report">Mod report card</a>
-      <a href="/optimizer">Find better mods</a>
-      <a href="/remod">Roster remod</a>
-      <a href="/loadouts">Loadout planner</a>
-      <a href="/teams">Teams and raid readiness</a>
-      <a href="/speed-tuning">Speed tuning</a>
-      <a href="/audit">Account audit</a>
-      <a href="/upgrades">Mod upgrade advisor</a>
+      <a href="/remod"><span class="tool-name">Roster remod</span><span class="tool-description">Optimize by character priority</span></a>
+      <a href="/optimizer"><span class="tool-name">Find better mods</span><span class="tool-description">Compare a single loadout</span></a>
+      <a href="/inventory"><span class="tool-name">Mod inventory</span><span class="tool-description">Import your unequipped mods</span></a>
+      <a href="/mod-report"><span class="tool-name">Mod report card</span><span class="tool-description">Rank your equipped mods</span></a>
+      <a href="/loadouts"><span class="tool-name">Loadout planner</span><span class="tool-description">Save swaps and restore steps</span></a>
+      <a href="/speed-tuning"><span class="tool-name">Speed tuning</span><span class="tool-description">Plan squad turn order</span></a>
+      <a href="/teams"><span class="tool-name">Teams and raid readiness</span><span class="tool-description">Find squads you can field</span></a>
+      <a href="/builds"><span class="tool-name">Character builds</span><span class="tool-description">Browse in-game guidance</span></a>
+      <a href="/audit"><span class="tool-name">Account audit</span><span class="tool-description">Spot gaps in your loadouts</span></a>
+      <a href="/upgrades"><span class="tool-name">Mod upgrade advisor</span><span class="tool-description">Prioritize leveling candidates</span></a>
     </nav>
     <p id="status" role="status">Enter your ally code to load your roster from Comlink.</p>
-    <p class="source-note">Comlink returns a player snapshot on each lookup. Mod details cover equipped mods only. Unit and mod identifiers, tier IDs, and stat values are shown as returned by Comlink.</p>
     <section id="overview" hidden aria-labelledby="player">
       <div class="roster-header">
         <div>
@@ -45,6 +48,7 @@
         <div><dt>Equipped mods</dt><dd id="mods"></dd></div>
         <div><dt>Datacrons</dt><dd id="datacrons"></dd></div>
       </dl>
+      <p class="source-note">Comlink returns a player snapshot on each lookup. Mod details cover equipped mods only. Unit and mod identifiers, tier IDs, and stat values are shown as returned by Comlink.</p>
       <section id="roster" aria-labelledby="roster-heading">
         <div class="roster-header">
           <h2 id="roster-heading">Roster</h2>

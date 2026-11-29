@@ -31,6 +31,10 @@ const assets = {
   '/speed-tuning.js': ['speed-tuning.js', 'text/javascript'],
   '/remod': ['remod.html', 'text/html'],
   '/remod.js': ['remod.js', 'text/javascript'],
+  '/move-checklist.js': ['move-checklist.js', 'text/javascript'],
+  '/inventory': ['inventory.html', 'text/html'],
+  '/inventory.js': ['inventory.js', 'text/javascript'],
+  '/inventory-data.js': ['inventory-data.js', 'text/javascript'],
 };
 
 function modStat(entry) {

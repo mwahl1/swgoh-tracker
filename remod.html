@@ -23,7 +23,7 @@
       </form>
     </header>
     <p id="status" role="status">Loading roster and character builds from Comlink…</p>
-    <p class="source-note">Build a manual remod proposal from equipped mods and in-game recommendations. Earlier characters get first pick, and their proposed assignments stay reserved. The result depends on order and covers the observed equipped inventory.</p>
+    <p class="source-note">Build a manual remod proposal from equipped mods, any saved unequipped inventory, and in-game recommendations. Earlier characters get first pick, and their proposed assignments stay reserved. <a id="manage-inventory" href="/inventory">Manage imported inventory</a></p>
     <form id="run" hidden>
       <fieldset id="options" class="build-profile">
         <legend>Character priority</legend>
@@ -41,6 +41,11 @@
           <p id="priority-count" role="status"></p>
         </div>
         <label><input type="checkbox" id="reuse-displaced"> Reuse unused mods from earlier characters</label>
+        <details>
+          <summary>Lock characters</summary>
+          <label for="locked-units">Locked characters keep their current mods and cannot donate.</label>
+          <select id="locked-units" multiple size="5"></select>
+        </details>
         <p class="source-note">By default, unused original mods on earlier characters leave the pool. Reusing them can fill more slots and may require temporarily unequipping mods to follow the proposal in game.</p>
         <button id="generate">Generate remod proposal</button>
       </fieldset>
@@ -55,6 +60,13 @@
         <a id="manual-plan" href="/loadouts">Open manual loadout planner</a>
       </div>
       <div id="assignments"></div>
+      <section class="build-profile" aria-label="Move and restore checklists">
+        <h3>Manual move checklist</h3>
+        <p id="checklist-status"></p>
+        <p class="source-note">Check available mod storage and credit costs in game before starting. Follow the listed order, then use the restore steps after the complete apply sequence.</p>
+        <details><summary>Apply in order</summary><ol id="apply-steps"></ol></details>
+        <details><summary>Restore in order</summary><ol id="restore-steps"></ol></details>
+      </section>
       <details class="build-profile">
         <summary id="vacancy-title">Donor vacancies</summary>
         <p>These slots become empty if you move the proposed mods and leave other assignments as they were.</p>

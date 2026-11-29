@@ -54,6 +54,21 @@ test('roster remod preserves early assignments when later targets reuse displace
   assert.equal(new Set(ids).size, 12);
 });
 
+test('roster remod reserves locked units and labels imported unequipped mods', async () => {
+  const locked = { id: 'LOCKED', gear: 13, equippedMods: slots.map(slot =>
+    mod(`locked-${slot}`, `five-dots-${slot}`, 1, 8)) };
+  const target = { id: 'TARGET', gear: 13, equippedMods: [] };
+  const unequippedMods = slots.map(slot => mod(`imported-${slot}`, `five-dots-${slot}`, 1));
+  const result = await planRoster({
+    roster: [locked, target], catalog, targets: [locked, target].map(unit => ({ unit, build })),
+    unequippedMods, lockedUnits: [locked.id],
+  });
+  assert.equal(result.assignments[0].unitId, target.id);
+  assert.ok(result.assignments[0].slots.every(slot => slot.originalOwnerId === null));
+  assert.equal(result.skipped[0].unitId, locked.id);
+  assert.deepEqual(result.vacancies, []);
+});
+
 test('team selection avoids duplicate assignments and checks farming impact with alternatives', () => {
   const roster = new Map([
     ['A', { id: 'A', stars: 7, gear: 13, relic: 4, mods: 6 }],

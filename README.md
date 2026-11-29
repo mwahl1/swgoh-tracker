@@ -11,9 +11,10 @@ Use **Export player snapshot** to save the loaded roster and equipped mods as ve
 ## Available tools
 
 - **Character builds** shows Comlink's in-game mod guidance by gear tier and tracks recommendation changes between game versions seen on the same browser.
+- **Mod inventory** validates a Tracker snapshot and a user-provided unequipped supplement. Save it in the browser to make the imported mods available in the character and roster optimizers.
 - **Mod report card** compares equipped mods by class of stat, with per-stat breakdowns and filters.
 - **Find better mods** scores a proposed six-slot loadout against the selected character's in-game guidance and lists donor impacts.
-- **Roster remod** allocates mods once across priority-ordered targets, previews donor vacancies, and exports the proposal and original roster.
+- **Roster remod** allocates mods once across priority-ordered targets, protects locked characters, previews donor vacancies, and exports ordered manual apply and restore checklists.
 - **Loadout planner** arranges manual swaps or transfers, saves plans locally, and exports apply and restore instructions.
 - **Teams and raid readiness** evaluates saved templates against the roster, offers in-game squad suggestions, chooses non-overlapping squads, and checks published Droid Destruction tier requirements.
 - **Farming priorities** shows single-character investments that would complete the most saved team templates.

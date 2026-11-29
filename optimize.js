@@ -8,7 +8,7 @@ export function recommendMods({ target, roster, catalog, build, protectOwners = 
   const bySlot = new Map(SLOTS.map(slot => [slot, new Map()]));
   const current = new Map();
   for (const owner of roster) {
-    if (protectOwners && owner.id !== target.id) continue;
+    if (protectOwners && owner.id !== null && owner.id !== target.id) continue;
     for (const mod of owner.equippedMods ?? []) {
       const definition = definitions.get(mod.definitionId);
       const choices = bySlot.get(definition?.slot);

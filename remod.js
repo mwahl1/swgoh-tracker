@@ -1,13 +1,16 @@
 import { recommendMods } from './optimize.js';
+import { buildMoveChecklist } from './move-checklist.js';
+import { mergeStoredInventory, readInventory } from './inventory-data.js';
 
 const shapeNames = ['Square', 'Arrow', 'Diamond', 'Triangle', 'Circle', 'Cross'];
 const shapeName = slot => shapeNames[slot - 2] ?? `Slot ${slot}`;
 
-export async function planRoster({ roster, catalog, targets, reuseDisplaced = false, onProgress }) {
+export async function planRoster({ roster, catalog, targets, unequippedMods = [], lockedUnits = [], reuseDisplaced = false, onProgress }) {
   const definitions = new Map(catalog.definitions.map(definition => [definition.id, definition]));
   const setIds = new Set(catalog.sets.map(set => set.id));
   const idCounts = new Map();
-  for (const owner of roster) {
+  const startingPool = unequippedMods.length ? [...roster, { id: null, equippedMods: unequippedMods }] : roster;
+  for (const owner of startingPool) {
     for (const mod of owner.equippedMods ?? []) {
       idCounts.set(mod.id, (idCounts.get(mod.id) ?? 0) + 1);
     }
@@ -15,11 +18,12 @@ export async function planRoster({ roster, catalog, targets, reuseDisplaced = fa
   const original = new Map();
   const originalByUnit = new Map();
   let excludedEntries = 0;
-  const inventory = roster.flatMap(owner => {
+  const locked = new Set(lockedUnits);
+  const inventory = startingPool.flatMap(owner => {
     const mods = owner.equippedMods ?? [];
     const equippedMods = mods.filter(mod => {
       const definition = definitions.get(mod.definitionId);
-      if (!owner.id || typeof mod.id !== 'string' || !mod.id || idCounts.get(mod.id) !== 1 ||
+      if ((owner.id !== null && !owner.id) || typeof mod.id !== 'string' || !mod.id || idCounts.get(mod.id) !== 1 ||
         !shapeNames[definition?.slot - 2] || !setIds.has(definition.setId)) return false;
       const entry = { modId: mod.id, definitionId: mod.definitionId, originalOwnerId: owner.id, slot: definition.slot };
       original.set(mod.id, entry);
@@ -27,7 +31,7 @@ export async function planRoster({ roster, catalog, targets, reuseDisplaced = fa
     });
     originalByUnit.set(owner.id, new Map(equippedMods.map(mod => [definitions.get(mod.definitionId).slot, mod.id])));
     excludedEntries += mods.length - equippedMods.length;
-    return equippedMods.length ? [{ ...owner, equippedMods }] : [];
+    return equippedMods.length && !locked.has(owner.id) ? [{ ...owner, equippedMods }] : [];
   });
   const finalized = new Set();
   const allocated = new Set();
@@ -36,6 +40,10 @@ export async function planRoster({ roster, catalog, targets, reuseDisplaced = fa
   for (const [index, { unit, build, name }] of targets.entries()) {
     const priority = index + 1;
     if (onProgress) await onProgress(priority, targets.length, name);
+    if (locked.has(unit.id)) {
+      skipped.push({ unitId: unit.id, name, priority, reason: 'Character is locked.' });
+      continue;
+    }
     const candidates = inventory
       .filter(owner => reuseDisplaced || !finalized.has(owner.id))
       .map(owner => ({ ...owner, equippedMods: owner.equippedMods.filter(mod => !allocated.has(mod.id)) }));
@@ -68,7 +76,7 @@ export async function planRoster({ roster, catalog, targets, reuseDisplaced = fa
   for (const { slots } of assignments) {
     for (const slot of slots) {
       const owner = slot.originalOwnerId;
-      if (finalized.has(owner)) continue;
+      if (owner === null || finalized.has(owner)) continue;
       if (!byDonor.has(owner)) byDonor.set(owner, []);
       byDonor.get(owner).push({ slot: slot.slot, modId: slot.modId });
     }
@@ -77,7 +85,8 @@ export async function planRoster({ roster, catalog, targets, reuseDisplaced = fa
     ownerId, slots: slots.sort((first, second) => first.slot - second.slot),
   }));
   const displaced = [...original.values()].filter(mod => finalized.has(mod.originalOwnerId) && !allocated.has(mod.modId));
-  return { assignments, skipped, displaced, vacancies, excludedEntries, availableMods: original.size };
+  return { assignments, skipped, displaced, vacancies, excludedEntries,
+    availableMods: inventory.reduce((count, owner) => count + owner.equippedMods.length, 0) };
 }
 
 async function read(path) {
@@ -153,6 +162,7 @@ async function initialize() {
   input.value = allyCode;
   element('back').href = `/?allyCode=${allyCode}`;
   element('manual-plan').href = `/loadouts?allyCode=${allyCode}`;
+  element('manage-inventory').href = `/inventory?allyCode=${allyCode}`;
   element('lookup').addEventListener('submit', event => {
     event.preventDefault();
     const code = input.value.replace(/[\s-]/g, '');
@@ -166,17 +176,25 @@ async function initialize() {
     else location.assign(url);
   });
 
-  const [snapshot, catalog, builds] = await Promise.all([
+  const [liveSnapshot, catalog, builds] = await Promise.all([
     read(`/api/player?allyCode=${allyCode}`),
     read('/api/mod-definitions'),
     read('/api/character-builds'),
   ]);
+  let snapshot = liveSnapshot;
+  let inventoryNotice;
+  try {
+    const saved = readInventory(localStorage, allyCode);
+    if (saved?.unequippedMods?.length) snapshot = mergeStoredInventory(liveSnapshot, saved, catalog);
+  } catch (error) {
+    inventoryNotice = `Imported inventory skipped. ${error.message}`;
+  }
   if (!Array.isArray(snapshot.roster)) throw new Error('Comlink did not return a roster.');
   if (catalog.version !== builds.version) throw new Error('Comlink catalogs have different game versions. Retry after they refresh.');
   try { localStorage.setItem('swgoh-tracker:ally-code', allyCode); } catch {}
   const baseId = id => id?.split(':')[0];
   const byId = new Map(builds.characters.map(character => [character.id, character]));
-  const ownerName = id => byId.get(baseId(id))?.name ?? baseId(id) ?? 'Unknown unit';
+  const ownerName = id => id === null ? 'Unequipped inventory' : byId.get(baseId(id))?.name ?? baseId(id) ?? 'Unknown unit';
   const namesBySet = new Map(builds.sets.map(set => [set.id, set.label]));
   const setName = id => namesBySet.get(id) ?? `Set ${id}`;
   const eligible = [];
@@ -190,6 +208,13 @@ async function initialize() {
     else eligible.push({ unit, build, name: character.name });
   }
   const byName = eligible.slice().sort((first, second) => first.name.localeCompare(second.name));
+  const locks = element('locked-units');
+  const lockChoices = snapshot.roster.flatMap(unit => {
+    const character = byId.get(baseId(unit.id));
+    return character && (unit.equippedMods?.length || eligible.some(item => item.unit === unit))
+      ? [{ unit, name: character.name }] : [];
+  }).sort((first, second) => first.name.localeCompare(second.name));
+  locks.replaceChildren(...lockChoices.map(({ unit, name }) => new Option(name, unit.id)));
   eligible.sort((first, second) => {
     const { unit: left } = first;
     const { unit: right } = second;
@@ -201,6 +226,10 @@ async function initialize() {
   const unobserved = snapshot.roster.filter(unit => !Array.isArray(unit.equippedMods)).length;
   status.textContent = [
     `${snapshot.name ?? allyCode} · ${eligible.length} eligible characters · ${observed} equipped mods observed.`,
+    snapshot.unequippedMods?.length
+      ? `${snapshot.unequippedMods.length} imported unequipped mods · captured ${new Date(snapshot.inventoryImport.capturedAt).toLocaleString()}.`
+      : '',
+    inventoryNotice,
     unobserved ? `${unobserved} units lack equipped mod data.` : '',
     catalog.stale || builds.stale ? 'Using cached Comlink metadata.' : '',
   ].filter(Boolean).join(' ');
@@ -253,6 +282,7 @@ async function initialize() {
 
   for (const radio of [custom, element('automatic')]) radio.addEventListener('change', renderOrder);
   reuseDisplaced.addEventListener('change', renderOrder);
+  locks.addEventListener('change', renderOrder);
   add.addEventListener('click', () => {
     const entry = byName.find(candidate => candidate.unit.id === candidates.value);
     if (!entry || priority.includes(entry)) return;
@@ -269,6 +299,7 @@ async function initialize() {
     if (!targets.length || options.disabled) return;
     const mode = custom.checked ? 'custom' : 'automatic';
     const includeReleasedMods = reuseDisplaced.checked;
+    const lockedUnits = [...locks.selectedOptions].map(option => option.value);
     options.disabled = true;
     results.hidden = true;
     progress.hidden = false;
@@ -280,6 +311,8 @@ async function initialize() {
         roster: snapshot.roster,
         catalog,
         targets,
+        unequippedMods: snapshot.unequippedMods,
+        lockedUnits,
         reuseDisplaced: includeReleasedMods,
         async onProgress(index, count, name) {
           if (index !== 1 && index % 5 !== 0) return;
@@ -289,26 +322,53 @@ async function initialize() {
         },
       });
       const skipped = mode === 'automatic' ? [...outcome.skipped, ...ineligible] : outcome.skipped;
+      let checklist = null;
+      let checklistError = '';
+      try {
+        checklist = buildMoveChecklist({
+          roster: snapshot.roster, catalog, assignments: outcome.assignments,
+          unequippedMods: snapshot.unequippedMods, lockedUnits,
+        });
+      } catch (error) {
+        checklistError = error.message;
+      }
       proposal = {
         schemaVersion: 1,
         kind: 'swgoh-tracker-roster-remod',
         generatedAt: new Date().toISOString(),
-        method: 'priority-ordered-equipped-only',
+        method: 'priority-ordered',
+        inventoryScope: snapshot.inventoryScope,
+        lockedUnits,
         mode,
         reuseDisplaced: includeReleasedMods,
         catalogVersion: catalog.version,
         priority: targets.map(({ unit }) => unit.id),
         ...outcome,
         skipped,
+        checklist,
         originalSnapshot: snapshot,
       };
       element('summary').textContent = [
-        `${outcome.assignments.length} characters assigned · ${skipped.length} skipped · ${outcome.availableMods} equipped mods in the starting pool.`,
+        `${outcome.assignments.length} characters assigned · ${skipped.length} skipped · ${outcome.availableMods} mods in the starting pool.`,
         includeReleasedMods
           ? 'Unused mods were reusable. Stage moves manually so occupied slots can be cleared in game.'
           : 'Unused original mods were reserved with earlier characters.',
         outcome.excludedEntries ? `${outcome.excludedEntries} entries excluded because their identity or definition is unavailable.` : '',
       ].filter(Boolean).join(' ');
+      const steps = list => list.map(step => {
+        const speed = [step.primary, ...(step.secondaries ?? [])].find(stat => stat?.statId === 5)?.value;
+        return [
+          `${ownerName(step.fromUnitId)} → ${ownerName(step.toUnitId)}`,
+          shapeName(step.slot), setName(step.setId),
+          `${step.rarity} dots`, step.level != null ? `Level ${step.level}` : '',
+          /^\d+$/.test(speed ?? '') ? `+${Number(speed) / 10000} Speed` : '', `Mod ${step.modId}`,
+        ].filter(Boolean).join(' · ');
+      });
+      element('checklist-status').textContent = checklist
+        ? `${checklist.applyChecklist.length} moves · ${checklist.extraInventorySlots} additional inventory slots at peak to apply · ${checklist.restoreExtraInventorySlots} to restore.`
+        : `Checklist unavailable. ${checklistError}`;
+      replaceList(element('apply-steps'), checklist ? steps(checklist.applyChecklist) : [], 'No apply steps available.');
+      replaceList(element('restore-steps'), checklist ? steps(checklist.restoreChecklist) : [], 'No restore steps available.');
       const { assignments, vacancies, displaced } = outcome;
       element('assignments').replaceChildren(...assignments.map(assignment => assignmentCard(assignment, ownerName, setName)));
       element('vacancy-title').textContent = `Donor vacancies (${vacancies.reduce((count, donor) => count + donor.slots.length, 0)})`;

@@ -1,4 +1,5 @@
 import { recommendMods } from '/optimize.js';
+import { mergeStoredInventory, readInventory } from '/inventory-data.js';
 
 const element = id => document.getElementById(id);
 const slots = ['Square', 'Arrow', 'Diamond', 'Triangle', 'Circle', 'Cross'];
@@ -24,9 +25,19 @@ try {
   const [player, catalog, builds] = await Promise.all([
     read(`/api/player?allyCode=${allyCode}`), read('/api/mod-definitions'), read('/api/character-builds'),
   ]);
+  if (!Array.isArray(player.roster)) throw new Error('Comlink did not include a roster.');
+  let inventory = player;
+  let inventoryNotice = '';
+  try {
+    inventory = mergeStoredInventory(player, readInventory(localStorage, allyCode), catalog);
+  } catch (error) {
+    inventoryNotice = ` · Imported inventory skipped. ${error.message}`;
+  }
   if (catalog.version !== builds.version) throw new Error('Comlink catalogs have different game versions. Retry after they refresh.');
   const byId = new Map(builds.characters.map(character => [character.id, character]));
-  const name = id => byId.get(id?.split(':')[0])?.name ?? id ?? 'Unavailable';
+  const name = id => id === null ? 'Unequipped inventory' : byId.get(id?.split(':')[0])?.name ?? id ?? 'Unavailable';
+  const unequipped = inventory.unequippedMods ?? [];
+  const startingPool = unequipped.length ? [...player.roster, { id: null, equippedMods: unequipped }] : player.roster;
   const eligible = (player.roster ?? []).flatMap(unit => {
     const character = byId.get(unit.id?.split(':')[0]);
     const build = character?.profiles.findLast(profile => profile.minimumGearTier <= unit.gear);
@@ -35,7 +46,7 @@ try {
   const describe = entry => entry
     ? `${entry.mod.definitionId} · ${entry.definition.rarity} dots · Level ${entry.mod.level ?? 'unavailable'}`
     : 'Empty or unavailable';
-  status.textContent = `${player.name ?? allyCode} · ${player.mods ?? 'Unknown number of'} equipped mods · Comlink game data ${catalog.version}${catalog.stale || builds.stale ? ' · Cached definitions' : ''}`;
+  status.textContent = `${player.name ?? allyCode} · ${player.mods ?? 'Unknown number of'} equipped mods · ${unequipped.length} imported unequipped · Comlink game data ${catalog.version}${catalog.stale || builds.stale ? ' · Cached definitions' : ''}${inventoryNotice}`;
   if (!eligible.length) throw new Error('No eligible characters with game build recommendations are available.');
   dropdown.replaceChildren(...eligible.map((entry, index) => new Option(entry.name, index)));
   form.hidden = false;
@@ -45,7 +56,7 @@ try {
     plan.hidden = true;
     const { unit, build } = eligible[Number(dropdown.value)];
     const result = recommendMods({
-      target: unit, roster: player.roster, catalog, build, protectOwners: element('protect').checked,
+      target: unit, roster: startingPool, catalog, build, protectOwners: element('protect').checked,
     });
     if (!result) {
       element('summary').textContent = 'The available equipped mods cannot fill all six slots for this character with the current settings.';
@@ -65,7 +76,7 @@ try {
         row.insertCell().textContent = describe(current);
         row.insertCell().textContent = changed ? describe(proposed) : 'Keep current mod';
         row.insertCell().textContent = name(proposed.owner);
-        if (proposed.owner !== unit.id) donors.set(proposed.owner, (donors.get(proposed.owner) ?? 0) + 1);
+        if (proposed.owner !== null && proposed.owner !== unit.id) donors.set(proposed.owner, (donors.get(proposed.owner) ?? 0) + 1);
         return row;
       }));
       element('donors').textContent = donors.size
